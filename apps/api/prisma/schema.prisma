@@ -1,0 +1,18 @@
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  importFileExtension    = "js"
+  moduleFormat           = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Department {
+  id   String @id
+  slug String @unique
+  name String
+
+  @@map("departments")
+}

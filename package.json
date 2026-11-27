@@ -1,0 +1,28 @@
+{
+  "name": "yougraph",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0",
+    "pnpm": "12.23.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @yougraph/contracts build && pnpm -r --parallel --filter './apps/*' dev",
+    "build": "pnpm -r build",
+    "start": "pnpm --filter @yougraph/api start",
+    "typecheck": "pnpm --filter @yougraph/contracts build && pnpm -r typecheck",
+    "test": "pnpm --filter @yougraph/contracts build && vitest run",
+    "test:e2e": "npm --prefix tests/e2e test",
+    "db:validate": "pnpm --filter @yougraph/api db:validate",
+    "db:migrate": "pnpm --filter @yougraph/api db:migrate",
+    "spec:check": "openspec validate --all --strict --no-interactive",
+    "check": "pnpm spec:check && pnpm db:validate && pnpm build && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "1.9.0",
+    "@types/node": "22.19.15",
+    "typescript": "5.9.3",
+    "vitest": "4.1.10"
+  },
+  "type": "module"
+}

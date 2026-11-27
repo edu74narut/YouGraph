@@ -1,0 +1,10 @@
+schema: spec-driven
+context: |
+  YouGraph é um universo de conhecimento corporativo com dados exclusivamente sintéticos.
+  Escreva artefatos em português, preservando os cabeçalhos estruturais do schema.
+  Leia AGENTS.md, DESIGN.md e docs/arquitetura.md. A referência fica em docs/reference/.
+rules:
+  specs:
+    - Cubra comportamento observável, escopo de autorização e acessibilidade quando aplicáveis.
+  tasks:
+    - Deixe a tarefa em aberto até executar seus cenários de aceitação.

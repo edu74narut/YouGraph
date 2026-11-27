@@ -1,0 +1,29 @@
+{
+  "name": "@yougraph/api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm db:generate && node --env-file-if-exists=../../.env --import tsx --watch src/server.ts",
+    "build": "pnpm db:generate && tsc -p tsconfig.build.json",
+    "start": "node --env-file-if-exists=../../.env dist/server.js",
+    "typecheck": "pnpm db:generate && tsc --noEmit",
+    "db:generate": "prisma generate",
+    "db:validate": "prisma validate",
+    "db:migrate": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@yougraph/contracts": "workspace:*",
+    "express": "5.3.0",
+    "helmet": "8.3.0",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "prisma": "7.10.1",
+    "tsx": "4.23.15"
+  }
+}

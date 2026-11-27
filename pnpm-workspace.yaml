@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  '@fission-ai/openspec': false
+  '@prisma/engines': false
+  esbuild: false
+  prisma: false

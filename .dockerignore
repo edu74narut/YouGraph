@@ -1,0 +1,11 @@
+.git
+.agents
+docs
+openspec
+tests
+**/node_modules
+**/dist
+**/generated
+**/coverage
+**/.env
+**/.env.*
