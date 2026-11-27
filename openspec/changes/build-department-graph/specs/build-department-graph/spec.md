@@ -20,3 +20,10 @@ A cena SHALL ser medida nas condições documentadas para 150 pessoas e 600 ares
 #### Scenario: Navegação por 10 segundos
 - **WHEN** a simulação estabiliza na cena de referência
 - **THEN** o p95 de frame fica em até 20 ms desktop e 33 ms mobile, ou a mudança permanece aberta com o resultado medido.
+
+### Requirement: Tipografia adaptativa
+A cena SHALL projetar posições em pixels CSS e mostrar rótulos medidos com prioridade por seleção, hover, busca e evidência.
+
+#### Scenario: Explorar de 35% a 400%
+- **WHEN** a pessoa amplia ou reduz o grafo
+- **THEN** as iniciais visíveis cabem no círculo, rótulos aceitos não se sobrepõem e a lista permite acessar os nomes ocultos.

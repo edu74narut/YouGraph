@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { loadDirectory } from './directory.js';
 import { createApp } from './app.js';
 import { readConfig } from './config.js';
 import { connectDatabase } from './db.js';
@@ -17,6 +18,7 @@ const db = connectDatabase(config.DATABASE_URL);
 const app = createApp({
   isProduction,
   webDist: isProduction ? webDist : undefined,
+  loadDirectory: () => loadDirectory(db),
   checkDatabase: async () => {
     await db.$queryRaw`SELECT 1`;
   },

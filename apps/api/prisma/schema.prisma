@@ -14,5 +14,43 @@ model Department {
   slug String @unique
   name String
 
+  people Person[]
   @@map("departments")
+}
+
+model Person {
+  id String @id
+  name String
+  departmentId String
+  department Department @relation(fields: [departmentId], references: [id])
+  role String
+  bio String
+  skills String[]
+  softSkill String
+  certificate String
+  trajectory String[]
+  goal String
+  mentor Boolean
+  memberships Membership[]
+  @@index([departmentId])
+}
+
+model Project {
+  id String @id
+  name String
+  description String
+  period String
+  status String
+  technologies String[]
+  memberships Membership[]
+}
+
+model Membership {
+  personId String
+  projectId String
+  contribution String
+  person Person @relation(fields: [personId], references: [id])
+  project Project @relation(fields: [projectId], references: [id])
+  @@id([personId, projectId])
+  @@index([projectId])
 }

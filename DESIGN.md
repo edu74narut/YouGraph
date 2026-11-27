@@ -17,3 +17,21 @@ A entrada divide espaço e formulário em desktop e empilha em telas estreitas. 
 O grafo de departamento mantém título e filtros no alto, câmera na parte inferior, prévia lateral e assistente circular à direita. A prévia mostra competências, projetos e caminho para o perfil. Perfis usam breadcrumb, cabeçalho com avatar, dados profissionais e abas. A árvore de carreira mostra ações escolhidas pelo colaborador, com progresso legível em texto.
 
 Use elementos focáveis no DOM com nomes acessíveis, contraste WCAG AA, alvos de toque adequados, foco visível e retorno de foco após fechar painéis. Ações essenciais também funcionam por teclado. Em movimento reduzido, a entrada fica imediata, sem inércia, parallax, órbitas contínuas ou partículas de seleção. Ofereça pausa para a animação ambiente.
+
+## Revisão de implementação do F01
+
+O login usa composição dividida, tipografia de leitura e ação lima. Na Home, os cinco núcleos seguem as posições relativas da v2.6 em desktop. A nuvem de cada área usa um gerador determinístico e órbita própria. Os controles de câmera e a lista ficam na borda inferior. Em celular os núcleos passam a ocupar alturas distintas para separar os nomes. No departamento os nós usam iniciais, a prévia fornece identificação por texto e os projetos têm contorno quadrado.
+
+A leitura de código com as rubricas de crítica e auditoria do Impeccable identificou três pontos concretos. Busca e filtros disputavam a mesma faixa em celular. A simulação podia deixar boa parte de um departamento fora da vista inicial. A consulta também precisava devolver o foco após Escape. As correções reservam faixas separadas, ajustam a projeção aos limites da cena e devolvem o foco ao botão do assistente. Na projeção mais densa, o zoom revela os nomes e a busca continua disponível em todas as escalas.
+
+A revisão considerou tipografia, paleta, composição, contraste dos estados, navegação e movimento reduzido pelo código. Ainda falta revisão renderizada da fidelidade à v2.6, legibilidade sobre o campo estelar, interação por toque e tempo de quadro em dispositivos reais. A execução dos detectores locais requer instalar o Impeccable. [Fluxo oficial de revisão](https://impeccable.style/docs/).
+
+Contraste calculado para cores sólidas do F01: texto principal sobre fundo espacial 17,34:1, texto secundário sobre a prévia 9,23:1, texto escuro sobre a ação lima 12,03:1 e azul luminoso sobre fundo espacial 12,51:1. A verificação em tela continua necessária nas áreas onde estrelas passam atrás das legendas.
+
+## Tipografia e profundidade da cena F01.2
+
+No grafo, a câmera projeta somente posições. O desenho usa pixels CSS e o DPR determina a resolução da superfície. A fonte local do mapa é um subconjunto latino variável de Noto Sans, carregado antes da medição. A 100% o nome tem 12 px, peso 400. Na seleção passa a 600. Entre 35% e 400% o tamanho varia de 10 a 15 px. O raio cresce em outra curva, limitada, e a caixa de tinta das iniciais determina sua centralização e seu ajuste dentro do disco.
+
+A leitura se organiza por distância. Até 75% predominam núcleos de luz e poucos nomes. A partir de 78% as iniciais aparecem em pessoas. Seleção, hover, correspondência da busca e evidências têm prioridade em qualquer escala. A partir de 180% a pessoa sob o cursor ou selecionada pode mostrar seu cargo. Cada rótulo reserva espaço em tela; os demais disputam posições abaixo e acima do nó. Um contorno escuro discreto protege a leitura dos nomes comuns. A seleção tem um fundo de contraste e a cor do pulso é decorativa.
+
+A faixa de poeira, as nebulosas e as duas galáxias inclinadas ficam em uma textura local, independente dos núcleos interativos. Estrelas de primeiro plano cintilam e se deslocam mais que o fundo. O suporte à redução de movimento congela essa profundidade ambiental. A ilustração de entrada conserva o tratamento aprovado do login. Em projeções densas, uma superfície auxiliar guarda a rede com margem para pequenas translações da câmera.

@@ -10,7 +10,8 @@
     "typecheck": "pnpm db:generate && tsc --noEmit",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
-    "db:migrate": "prisma migrate deploy"
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "pnpm db:generate && node --env-file-if-exists=../../.env --import tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

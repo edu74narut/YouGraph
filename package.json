@@ -16,7 +16,10 @@
     "db:validate": "pnpm --filter @yougraph/api db:validate",
     "db:migrate": "pnpm --filter @yougraph/api db:migrate",
     "spec:check": "openspec validate --all --strict --no-interactive",
-    "check": "pnpm spec:check && pnpm db:validate && pnpm build && pnpm typecheck && pnpm test"
+    "check": "pnpm spec:check && pnpm db:validate && pnpm build && pnpm typecheck && pnpm test",
+    "design:install": "pnpm dlx impeccable@4.11.1 install --providers=codex --scope=project",
+    "db:seed": "pnpm --filter @yougraph/api db:seed",
+    "demo:dev": "pnpm db:migrate && pnpm db:seed && pnpm dev"
   },
   "devDependencies": {
     "@fission-ai/openspec": "1.9.0",

@@ -27,3 +27,11 @@ A Home SHALL mostrar carregamento, erro recuperável e ausência de dados e ofer
 #### Scenario: Tela móvel
 - **WHEN** a cena abre com largura de 390 px
 - **THEN** as cinco áreas estão disponíveis sem corte de rótulos ou sobreposição de controles e a lista permite navegação por teclado.
+
+#### Scenario: Recuperar uma consulta do diretório
+- **WHEN** a consulta falha e o visitante solicita nova tentativa
+- **THEN** a tela alterna de erro para carregamento, repete a requisição autenticada e apresenta os dados, o estado vazio ou um novo erro. Uma sessão inválida retorna ao login.
+
+#### Scenario: Explorar o fundo profundo
+- **WHEN** a câmera se desloca
+- **THEN** as camadas de estrelas e poeira respondem com profundidades distintas, as galáxias ficam ao fundo e os controles conservam suas posições.
