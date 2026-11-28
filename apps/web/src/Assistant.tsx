@@ -42,9 +42,10 @@ export function Assistant({
     returnFocus.current = draft.source;
     setQuestion(draft.question);
     setOpen(true);
-    const frame = requestAnimationFrame(() => input.current?.focus());
-    return () => cancelAnimationFrame(frame);
   }, [draft]);
+  useEffect(() => {
+    if (open) input.current?.focus({ preventScroll: true });
+  }, [open, draft]);
   useEffect(() => () => pending.current?.abort(), []);
   function close() {
     pending.current?.abort();
@@ -95,173 +96,172 @@ export function Assistant({
       ];
   return (
     <aside className="assistant">
-      {open && (
-        <section
-          className="ask"
-          id="assistant-panel"
-          aria-label="YouGraph AI"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') {
-              e.stopPropagation();
-              close();
-            }
+      <section
+        className="ask"
+        hidden={!open}
+        inert={!open}
+        id="assistant-panel"
+        aria-label="YouGraph AI"
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            e.stopPropagation();
+            close();
+          }
+        }}
+      >
+        <header className="ask-header">
+          <div>
+            <h2>YouGraph AI</h2>
+            {mode && <small>{mode === 'llm' ? 'Modo Groq · GPT-OSS 20B' : 'Modo demo · consulta sem LLM'}</small>}
+          </div>
+          {history.length > 0 && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                setHistory([]);
+                setError('');
+                setQuestion('');
+                input.current?.focus();
+              }}
+              disabled={busy}
+            >
+              Nova conversa
+            </button>
+          )}
+        </header>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void ask(question);
           }}
         >
-          <header className="ask-header">
-            <div>
-              <h2>YouGraph AI</h2>
-              {mode && <small>{mode === 'llm' ? 'Modo Groq · GPT-OSS 20B' : 'Modo demo · consulta sem LLM'}</small>}
-            </div>
-            {history.length > 0 && (
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => {
-                  setHistory([]);
-                  setError('');
-                  setQuestion('');
-                  input.current?.focus();
-                }}
-                disabled={busy}
-              >
-                Nova conversa
+          <label className="field">
+            <span>O que você quer explorar?</span>
+            <input
+              ref={input}
+              required
+              value={question}
+              maxLength={1000}
+              onChange={(e) => setQuestion(e.target.value)}
+            />
+          </label>
+          <div className="form-actions">
+            <button className="primary" disabled={busy}>Consultar registros</button>
+            {busy && (
+              <button type="button" className="secondary" onClick={() => pending.current?.abort()}>
+                Cancelar consulta
               </button>
             )}
-          </header>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              void ask(question);
-            }}
-          >
-            <label className="field">
-              <span>O que você quer explorar?</span>
-              <input
-                autoFocus
-                ref={input}
-                required
-                value={question}
-                maxLength={1000}
-                onChange={(e) => setQuestion(e.target.value)}
-              />
-            </label>
-            <div className="form-actions">
-              <button className="primary" disabled={busy}>Consultar registros</button>
-              {busy && (
-                <button type="button" className="secondary" onClick={() => pending.current?.abort()}>
-                  Cancelar consulta
-                </button>
-              )}
-            </div>
-          </form>
-          {busy && <p role="status">Buscando evidências…</p>}
-          {error && (
-            <div>
-              <p className="form-feedback error" role="alert">{error}</p>
-              {mode !== 'demo' && (
-                <button
-                  onClick={() => void ask(question, 'demo')}
-                  disabled={busy || !question.trim()}
-                >
-                  Consultar em modo demo
-                </button>
-              )}
-            </div>
-          )}
-          <div aria-live="polite">
-            {history.map(({ question: asked, result }, index) => (
-              <article className="evidence" key={result.turn}>
-                <p>{asked}</p>
-                <small>
-                  {result.status === 'restricted'
-                    ? 'Consulta restrita'
-                    : result.mode === 'llm'
-                      ? 'Resposta com LLM'
-                      : 'Consulta sem LLM'}
-                </small>
-                <p>{result.answer}</p>
-                {index === history.length - 1 && result.evidence.length > 0 && (
-                  <>
-                    <h3>Evidências encontradas</h3>
-                    {result.evidence.map((row) => (
-                      <div className="evidence" key={row.id}>
-                        <b>{row.label}</b>
-                        <span>{row.detail}</span>
-                        {row.personIds.map((id) => (
-                          <a
-                            key={id}
-                            className="locate"
-                            href={'#/perfil/' + encodeURIComponent(id)}
-                            onClick={close}
-                          >
-                            {row.personIds.length === 1
-                              ? 'Abrir perfil'
-                              : (personNames.get(id) ?? 'Abrir perfil')}
-                          </a>
-                        ))}
-                        {row.projectIds.length === 1 && (
-                          <a
-                            className="locate"
-                            href={'#/projetos/' + encodeURIComponent(row.projectIds[0]!)}
-                            onClick={close}
-                          >
-                            Visualizar projeto
-                          </a>
-                        )}
-                      </div>
-                    ))}
-                    <div className="form-actions">
-                      {result.graphActions.includes('explore') && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onExplore(result);
-                            close();
-                          }}
+          </div>
+        </form>
+        {busy && <p role="status">Buscando evidências…</p>}
+        {error && (
+          <div>
+            <p className="form-feedback error" role="alert">{error}</p>
+            {mode !== 'demo' && (
+              <button
+                onClick={() => void ask(question, 'demo')}
+                disabled={busy || !question.trim()}
+              >
+                Consultar em modo demo
+              </button>
+            )}
+          </div>
+        )}
+        <div aria-live="polite">
+          {history.map(({ question: asked, result }, index) => (
+            <article className="evidence" key={result.turn}>
+              <p>{asked}</p>
+              <small>
+                {result.status === 'restricted'
+                  ? 'Consulta restrita'
+                  : result.mode === 'llm'
+                    ? 'Resposta com LLM'
+                    : 'Consulta sem LLM'}
+              </small>
+              <p>{result.answer}</p>
+              {index === history.length - 1 && result.evidence.length > 0 && (
+                <>
+                  <h3>Evidências encontradas</h3>
+                  {result.evidence.map((row) => (
+                    <div className="evidence" key={row.id}>
+                      <b>{row.label}</b>
+                      <span>{row.detail}</span>
+                      {row.personIds.map((id) => (
+                        <a
+                          key={id}
+                          className="locate"
+                          href={'#/perfil/' + encodeURIComponent(id)}
+                          onClick={close}
                         >
-                          Ver no grafo
-                        </button>
-                      )}
-                      {result.graphActions.includes('restore') && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onRestore();
-                            close();
-                          }}
+                          {row.personIds.length === 1
+                            ? 'Abrir perfil'
+                            : (personNames.get(id) ?? 'Abrir perfil')}
+                        </a>
+                      ))}
+                      {row.projectIds.length === 1 && (
+                        <a
+                          className="locate"
+                          href={'#/projetos/' + encodeURIComponent(row.projectIds[0]!)}
+                          onClick={close}
                         >
-                          Restaurar universo
-                        </button>
+                          Visualizar projeto
+                        </a>
                       )}
                     </div>
-                  </>
-                )}
-              </article>
-            ))}
-          </div>
-          <div className="ask-suggestions">
-            {suggestions.map((text) => (
-              <button
-                type="button"
-                className="locate"
-                key={text}
-                onClick={() => {
-                  setQuestion(text);
-                  input.current?.focus();
-                }}
-              >
-                {text}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
+                  ))}
+                  <div className="form-actions">
+                    {result.graphActions.includes('explore') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onExplore(result);
+                          close();
+                        }}
+                      >
+                        Ver no grafo
+                      </button>
+                    )}
+                    {result.graphActions.includes('restore') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onRestore();
+                          close();
+                        }}
+                      >
+                        Restaurar universo
+                      </button>
+                    )}
+                  </div>
+                </>
+              )}
+            </article>
+          ))}
+        </div>
+        <div className="ask-suggestions">
+          {suggestions.map((text) => (
+            <button
+              type="button"
+              className="locate"
+              key={text}
+              onClick={() => {
+                setQuestion(text);
+                input.current?.focus();
+              }}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+      </section>
       <button
         ref={trigger}
         className="ai-orb"
         aria-label={open ? 'Fechar YouGraph AI' : 'Abrir YouGraph AI'}
         aria-expanded={open}
-        aria-controls={open ? 'assistant-panel' : undefined}
+        aria-controls="assistant-panel"
         onClick={() => (open ? close() : setOpen(true))}
       >
         {open ? '×' : '✧'}

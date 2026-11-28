@@ -106,7 +106,7 @@ export function Profile({
           </button>
         ))}
       </nav>
-      <section hidden={section !== 'Visão geral'}>
+      <section className="profile-tab-section profile-tab-start" hidden={section !== 'Visão geral'}>
         <div className="section-heading">
           <h2>Sobre</h2>
           {own && (
@@ -161,7 +161,7 @@ export function Profile({
         {error && <p role="alert" className="form-feedback error">{error}</p>}
         {message && <p role="status" className="form-feedback success">{message}</p>}
       </section>
-      <section hidden={section !== 'Visão geral'}>
+      <section className="profile-tab-section" hidden={section !== 'Visão geral'}>
         <div className="section-heading">
           <h2>Competências</h2>
           {own && (
@@ -221,7 +221,7 @@ export function Profile({
         )}
         {person.softSkill && <p>{person.softSkill}</p>}
       </section>
-      <section hidden={section !== 'Projetos'}>
+      <section className="profile-tab-section profile-tab-start" hidden={section !== 'Projetos'}>
         <h2>Projetos e contribuições</h2>
         {records.map((m) => (
           <div className="entry" key={m.projectId}>
@@ -233,7 +233,7 @@ export function Profile({
         ))}
         {!records.length && <p className="empty-state">Nenhum projeto ou contribuição registrado ainda.</p>}
       </section>
-      <section hidden={section !== 'Trajetória'}>
+      <section className="profile-tab-section profile-tab-start" hidden={section !== 'Trajetória'}>
         <h2>Trajetória</h2>
         {person.trajectory.map((t) => (
           <p key={t}>{t}</p>
@@ -242,7 +242,7 @@ export function Profile({
         <h3>Certificação</h3>
         <p>{person.certificate || 'Nenhuma certificação informada.'}</p>
       </section>
-      <section hidden={section !== 'Visão geral'}>
+      <section className="profile-tab-section" hidden={section !== 'Visão geral'}>
         <h2>{own ? 'Objetivo profissional' : 'Objetivo compartilhado'}</h2>
         <p>{person.goal || (own ? 'Nenhum objetivo profissional informado.' : 'Nenhum objetivo compartilhado.')}</p>
         {person.mentor && (
@@ -251,7 +251,7 @@ export function Profile({
             : 'Disponível para mentoria.'}</p>
         )}
       </section>
-      <section hidden={section !== 'Conexões'}>
+      <section className="profile-tab-section profile-tab-start" hidden={section !== 'Conexões'}>
         <h2>Conexões por projeto</h2>
         <div className="tags">
           {connections.map((p) => (
@@ -261,7 +261,7 @@ export function Profile({
         {!connections.length && <p>Nenhuma conexão por projeto registrada.</p>}
       </section>
       {own && persistent && (
-        <section hidden={section !== 'Visão geral'}>
+        <section className="profile-tab-section" hidden={section !== 'Visão geral'}>
           <h2>Conta</h2>
           <button type="button" className="danger" disabled={deleting} onClick={async () => {
             if (!window.confirm('Excluir sua conta e os dados profissionais associados? Esta ação não pode ser desfeita.')) return;

@@ -2,7 +2,7 @@ import {
   careerResponse, goalSkills, offeredSkills, skillCatalog, skillKey,
   type AssistantResponse, type CareerResponse, type CareerUpdate, type Directory, type Person,
 } from '@yougraph/contracts';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { api } from './api';
 import { projectEvidence } from './projectEvidence';
 
@@ -17,6 +17,14 @@ function SkillPicker({ label, catalog, values, onChange, limit }: {
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const selected = new Set(values.map(skillKey));
+  const picker = useRef<HTMLFieldSetElement>(null);
+  const [departing, setDeparting] = useState<{
+    name: string;
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+  }>();
   const term = skillKey(query);
   const candidates = term ? catalog.filter((name) => !selected.has(skillKey(name))
     && skillKey(name).includes(term)).slice(0, 8) : [];
@@ -25,17 +33,42 @@ function SkillPicker({ label, catalog, values, onChange, limit }: {
     setQuery('');
     input.current?.focus();
   }
+  function remove(name: string, event: MouseEvent<HTMLButtonElement>) {
+    if (picker.current && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const bounds = event.currentTarget.getBoundingClientRect();
+      const container = picker.current.getBoundingClientRect();
+      setDeparting({
+        name,
+        top: bounds.top - container.top - picker.current.clientTop,
+        left: bounds.left - container.left - picker.current.clientLeft,
+        width: bounds.width,
+        height: bounds.height,
+      });
+    }
+    onChange(values.filter((value) => value !== name));
+    input.current?.focus();
+  }
   return (
-    <fieldset className="career-picker">
+    <fieldset ref={picker} className="career-picker">
       <legend>{label}</legend>
+      {departing && (
+        <span
+          key={departing.name}
+          aria-hidden="true"
+          className="career-chip-exit"
+          style={{ top: departing.top, left: departing.left, width: departing.width, height: departing.height }}
+          onAnimationEnd={() => setDeparting(undefined)}
+        >
+          {departing.name} <span className="career-remove" />
+        </span>
+      )}
       {!!values.length && (
         <ul className="tags career-chips">
           {values.map((name) => (
             <li key={name}>
-              <button type="button" aria-label={'Remover ' + name} onClick={() => {
-                onChange(values.filter((value) => value !== name));
-                input.current?.focus();
-              }}>{name} <span className="career-remove" aria-hidden="true" /></button>
+              <button type="button" aria-label={'Remover ' + name} onClick={(event) => remove(name, event)}>
+                {name} <span className="career-remove" aria-hidden="true" />
+              </button>
             </li>
           ))}
         </ul>
@@ -279,7 +312,10 @@ export function Career({ person, data, persistent, refresh, onExplore, onAssista
             {current ? <>
               <div className="career-progress">
                 <label htmlFor="career-progress">{completed} de {total} etapas concluídas</label><strong>{percent}%</strong>
-                <progress id="career-progress" value={completed} max={total} />
+                <div className="career-progress-track">
+                  <progress id="career-progress" value={completed} max={total} />
+                  <span aria-hidden="true" style={{ transform: `scaleX(${total ? completed / total : 0})` }} />
+                </div>
               </div>
               <ol className="career-trail">
                 {current.steps.map((step) => {

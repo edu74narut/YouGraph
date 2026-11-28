@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import type { AssistantResponse, Directory } from '@yougraph/contracts';
-import { graph, normalize, random, regions } from './atlas';
+import { graph, normalize, random, regions, type Kind } from './atlas';
 import { graphPainter, denseGraphPainter, type Target } from './graphPainter';
-import { Camera } from './camera';
-import type { Kind } from './atlas';
+import { Camera, easeInOut } from './camera';
+import { createDepartmentIcons } from './departmentIcon';
 
 const hues = ['#a9ef16', '#8edbff', '#ffbc6b', '#b79aff', '#63e4d1', '#ff91bc'];
-import { createDepartmentIcons } from './departmentIcon';
 interface Props {
   data?: Directory;
   evidence?: AssistantResponse['highlights'];
@@ -31,37 +30,36 @@ export function Space({
   onTravel,
 }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const atmosphere = useRef<HTMLCanvasElement>(null);
+  const outgoing = useRef<HTMLCanvasElement>(null);
+  const invalidate = useRef(() => {});
   const sky = useRef<HTMLDivElement>(null);
   const controls = useRef({
     zoom: (_factor: number) => {},
-    reset: () => {},
+    center: () => {},
     select: (_id: string) => {},
   });
-  const [paused, setPaused] = useState(false);
-  const latest = useRef({ selected, query, hits, onPick, onTravel, paused });
-  latest.current = { selected, query, hits, onPick, onTravel, paused };
   const layout = useMemo(
     () => (data && area ? graph(data, area, kind, evidence) : null),
     [data, area, kind, evidence],
   );
-  useEffect(() => {
-    const el = canvas.current;
-    if (!el) return;
+  const latest = useRef({ data, area, layout, selected, query, hits, onPick, onTravel });
+  useLayoutEffect(() => {
+    latest.current = { data, area, layout, selected, query, hits, onPick, onTravel };
+    invalidate.current();
+  });
+  const interactive = Boolean(data);
+  useLayoutEffect(() => {
+    const el = canvas.current!;
+    const starsLayer = atmosphere.current!;
+    const previousLayer = outgoing.current!;
     const ctx = el.getContext('2d');
-    if (!ctx) return;
-    const counts = new Map(
-      data?.departments.map((d) => [
-        d.id,
-        data.people.filter((p) => p.departmentId === d.id).length,
-      ]),
-    );
-    const paint = layout
-      ? (layout.nodes.length >= 90 ? denseGraphPainter : graphPainter)(
-          layout.nodes,
-          layout.links,
-          new Map(data?.people.map((p) => [p.id, p.role])),
-        )
-      : null;
+    const ambient = starsLayer.getContext('2d');
+    const outgoingContext = previousLayer.getContext('2d');
+    if (!ctx || !ambient || !outgoingContext) return;
+    const snapshot = outgoingContext;
+    let counts = new Map<string, number>();
+    let paint: ReturnType<typeof graphPainter> | undefined;
     let font = '',
       disposed = false;
     let hovered = '';
@@ -82,17 +80,17 @@ export function Space({
           : rng() * 6.28;
         return {
           x:
-            data && i === 3
+            interactive && i === 3
               ? (radius - 0.56) * 2.75
-              : data && i === 2
+              : interactive && i === 2
                 ? Math.cos(angle) * radius * 0.66 + (j % 3 === 0 ? 0.42 : -0.26)
                 : Math.cos(angle) * radius,
           y:
-            data && i === 3
+            interactive && i === 3
               ? Math.sin(radius * 6) * 0.15 + Math.sin(angle) * 0.2
               : Math.sin(angle) *
                 radius *
-                (data ? [0.75, 0.52, 0.88, 0.5, 0.64][i]! : i === 3 ? 0.5 : 0.78),
+                (interactive ? [0.75, 0.52, 0.88, 0.5, 0.64][i]! : i === 3 ? 0.5 : 0.78),
           size: 0.5 + rng() ** 3 * 2,
           alpha: 0.2 + rng() * 0.78,
         };
@@ -101,17 +99,27 @@ export function Space({
     const camera = new Camera();
     let w = 1,
       h = 1,
+      skyWidth = 1,
+      skyHeight = 1,
+      mapTop = 0,
+      needsResize = true,
       base = 1,
       frame = 0,
       t = 0,
       last = 0,
       age = 0;
+    let fadeDuration = 0;
+    let enteredArea = false;
+    let crossedArea = false;
+    let ambientX = 0,
+      ambientY = 0,
+      fadeX = 0,
+      fadeY = 0;
     let drag: { id: number; x: number; y: number; last: number; distance: number } | undefined;
     let selection = '',
       flash = 0,
       hue = 0;
-    let travel: { id: string; x: number; y: number; age: number } | undefined;
-    let dirty = true;
+    let travel: { id: string; x: number; y: number; scale: number; age: number } | undefined;
     let previousProps: typeof latest.current | undefined;
     let points: Target[] = [];
     let pixelRatio = 0;
@@ -121,103 +129,183 @@ export function Space({
       quality = 1,
       averageMs = 16;
     let lastHits: string[] | undefined;
+    let search = '';
     let hitSet = new Set<string>();
-    if (data)
+    if (interactive)
       Promise.all(
         [400, 500, 600].map((weight) => document.fonts.load(weight + ' 12px "Atlas Sans"')),
       )
         .then(() => (font = '"Atlas Sans",system-ui'))
         .catch(() => (font = 'system-ui'))
         .finally(() => {
-          if (!disposed) dirty = true;
+          if (!disposed) schedule();
         });
-    function resize() {
-      dirty = true;
-      const bounds = el!.getBoundingClientRect();
-      w = Math.max(1, bounds.width);
-      h = Math.max(1, bounds.height);
-      starCount = data ? Math.min(stars.length, Math.max(180, Math.round((w * h) / 1500))) : 780;
-      const dpr = (pixelRatio = Math.min(2, devicePixelRatio || 1));
-      el!.width = Math.max(1, Math.round(w * dpr));
-      el!.height = Math.max(1, Math.round(h * dpr));
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      base = Math.min(1.25, w / 800, h / 530);
+    function schedule() {
+      if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
     }
-    const observer = new ResizeObserver(resize);
+    invalidate.current = schedule;
+    // Keep one outgoing foreground bitmap. The live sky and camera share the same frame clock.
+    function clearFade() {
+      fadeDuration = 0;
+      previousLayer.style.opacity = '0';
+      previousLayer.width = previousLayer.height = 1;
+      el.style.opacity = '';
+    }
+    function resize() {
+      const mapBounds = el.getBoundingClientRect();
+      const skyBounds = starsLayer.getBoundingClientRect();
+      w = Math.max(1, mapBounds.width);
+      h = Math.max(1, mapBounds.height);
+      skyWidth = Math.max(1, skyBounds.width);
+      skyHeight = Math.max(1, skyBounds.height);
+      mapTop = mapBounds.top - skyBounds.top;
+      starCount = interactive
+        ? Math.min(stars.length, Math.max(180, Math.round(skyWidth * skyHeight / 1500)))
+        : 780;
+      const dpr = (pixelRatio = Math.min(2, devicePixelRatio || 1));
+      el.width = Math.max(1, Math.round(w * dpr));
+      el.height = Math.max(1, Math.round(h * dpr));
+      starsLayer.width = Math.max(1, Math.round(skyWidth * dpr));
+      starsLayer.height = Math.max(1, Math.round(skyHeight * dpr));
+      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ambient!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      base = Math.min(1.25, w / 800, h / 530);
+      needsResize = false;
+    }
+    const observer = new ResizeObserver(() => {
+      needsResize = true;
+      schedule();
+    });
     observer.observe(el);
-    resize();
+    observer.observe(starsLayer);
+    function interrupt() {
+      travel = undefined;
+      camera.stop();
+    }
     function zoom(factor: number, x = w / 2, y = h / 2) {
-      dirty = true;
+      travel = undefined;
       hovered = '';
-      camera.zoomAt(factor, x - w / 2, y - h / 2);
+      camera.zoom(factor, x - w / 2, y - h / 2, performance.now(), reduced.matches);
+      schedule();
     }
     function activate(id: string) {
-      if (area) {
+      if (latest.current.area) {
         latest.current.onPick?.(id);
         return;
       }
       if (travel) return;
       const p = points.find((p) => p.id === id);
-      if (reduced.matches || latest.current.paused || !p) latest.current.onTravel?.(id);
-      else travel = { id, x: p.x, y: p.y, age: 0 };
+      if (reduced.matches || !p) latest.current.onTravel?.(id);
+      else {
+        camera.stop();
+        travel = { id, x: p.x, y: p.y, scale: camera.scale, age: 0 };
+        schedule();
+      }
     }
     controls.current = {
       zoom,
-      reset: () => {
-        dirty = true;
-        camera.center();
+      center: () => {
+        travel = undefined;
+        hovered = '';
+        camera.center(performance.now(), Math.hypot(w, h), reduced.matches);
+        schedule();
       },
       select: activate,
     };
     function draw(now: number) {
-      if (pixelRatio !== Math.min(2, devicePixelRatio || 1)) resize();
+      frame = 0;
+      const props = latest.current;
+      const areaChanged = previousProps?.area !== props.area;
+      if (!previousProps || previousProps.layout !== props.layout || areaChanged) {
+        if (previousProps && !reduced.matches) {
+          if (fadeDuration && !areaChanged && previousLayer.width === el.width &&
+              previousLayer.height === el.height) {
+            // A fast filter change starts from the blend already on screen.
+            const amount = easeInOut(Math.min(1, age / fadeDuration));
+            snapshot.globalCompositeOperation = 'destination-in';
+            snapshot.globalAlpha = 1 - amount;
+            snapshot.fillRect(0, 0, el.width, el.height);
+            snapshot.globalCompositeOperation = 'source-over';
+            snapshot.globalAlpha = amount;
+            snapshot.drawImage(el, 0, 0);
+            snapshot.globalAlpha = 1;
+          } else {
+            previousLayer.width = el.width;
+            previousLayer.height = el.height;
+            previousLayer.style.top = mapTop + 'px';
+            previousLayer.style.width = w + 'px';
+            previousLayer.style.height = h + 'px';
+            snapshot.drawImage(el, 0, 0);
+          }
+          fadeDuration = areaChanged ? 370 : 250;
+        }
+        if (areaChanged) {
+          fadeX = ambientX;
+          fadeY = ambientY;
+          camera.reset();
+          travel = undefined;
+        }
+        hovered = '';
+        age = 0;
+        crossedArea = areaChanged;
+        enteredArea = areaChanged && Boolean(props.area);
+        paint = props.layout
+          ? (props.layout.nodes.length >= 90 ? denseGraphPainter : graphPainter)(
+              props.layout.nodes,
+              props.layout.links,
+              new Map(props.data?.people.map((p) => [p.id, p.role])),
+            )
+          : undefined;
+      }
+      if (previousProps?.data !== props.data) {
+        counts = new Map();
+        for (const person of props.data?.people ?? [])
+          counts.set(person.departmentId, (counts.get(person.departmentId) ?? 0) + 1);
+      }
+      if (previousProps?.query !== props.query) search = normalize(props.query);
+      previousProps = props;
+      if (needsResize || areaChanged || pixelRatio !== Math.min(2, devicePixelRatio || 1)) resize();
       const elapsed = last ? now - last : 16;
-      if (data && !reduced.matches && !latest.current.paused && elapsed < 100) {
+      if (interactive && !reduced.matches && elapsed < 100) {
         averageMs = averageMs * 0.95 + elapsed * 0.05;
         quality = Math.min(
           1,
           Math.max(0.45, quality + (averageMs > 23 ? -0.008 : averageMs < 18 ? 0.004 : 0)),
         );
       }
-      const dt = Math.min(32, now - (last || now));
+      const dt = Math.min(32, elapsed);
       last = now;
-      const moving = camera.moving && !reduced.matches;
-      if (
-        (reduced.matches || latest.current.paused) &&
-        !travel &&
-        !moving &&
-        !dirty &&
-        previousProps === latest.current
-      ) {
-        frame = requestAnimationFrame(draw);
-        return;
-      }
-      dirty = false;
-      previousProps = latest.current;
-      if (!latest.current.paused && !reduced.matches) t += dt;
+      if (!reduced.matches) t += dt;
       age += dt;
-      if (!drag && !reduced.matches && moving) {
-        camera.coast(dt);
-      }
-      if (reduced.matches && travel) {
-        const id = travel.id;
-        travel = undefined;
-        latest.current.onTravel?.(id);
-      }
+      camera.advance(now, dt, Boolean(drag), reduced.matches);
+      let streak = 0;
       if (travel) {
         travel.age += dt;
-        zoom(1 + dt * 0.0018, travel.x, travel.y);
-        if (travel.age >= 270) {
+        const progress = reduced.matches ? 1 : Math.min(1, travel.age / 200);
+        if (!reduced.matches) {
+          streak = easeInOut(progress);
+          camera.zoomTo(travel.scale * (1 + 0.42 * streak), travel.x - w / 2, travel.y - h / 2);
+        }
+        if (progress === 1) {
           const id = travel.id;
           travel = undefined;
-          latest.current.onTravel?.(id);
+          props.onTravel?.(id);
         }
       }
-      const c = ctx!;
-      c.clearRect(0, 0, w, h);
+      const dissolve = fadeDuration && !reduced.matches
+        ? easeInOut(Math.min(1, age / fadeDuration))
+        : 1;
+      ambientX = camera.x;
+      ambientY = camera.y;
+      if (crossedArea && dissolve < 1) {
+        ambientX = fadeX * (1 - dissolve) + camera.x * dissolve;
+        ambientY = fadeY * (1 - dissolve) + camera.y * dissolve;
+      }
+      const c = ambient!;
+      c.clearRect(0, 0, skyWidth, skyHeight);
       if (sky.current) {
-        const sx = reduced.matches ? 0 : Math.tanh(camera.x / 950) * 25,
-          sy = reduced.matches ? 0 : Math.tanh(camera.y / 950) * 25;
+        const sx = reduced.matches ? 0 : Math.tanh(ambientX / 950) * 25,
+          sy = reduced.matches ? 0 : Math.tanh(ambientY / 950) * 25;
         if (sx !== skyX || sy !== skyY) {
           sky.current.style.transform = 'translate(' + sx + 'px,' + sy + 'px)';
           skyX = sx;
@@ -227,18 +315,19 @@ export function Space({
       for (let index = 0; index < starCount * quality; index++) {
         const star = stars[index]!;
         const x =
-          (((star.x * w + (reduced.matches ? 0 : camera.x) * star.z * 0.045 + w * 8) % w) + w) % w;
+          ((star.x * skyWidth + (reduced.matches ? 0 : ambientX) * star.z * 0.045) % skyWidth +
+            skyWidth) % skyWidth;
         const y =
-          (((star.y * h +
-            (reduced.matches ? 0 : camera.y) * star.z * 0.045 +
+          (((star.y * skyHeight +
+            (reduced.matches ? 0 : ambientY) * star.z * 0.045 +
             Math.sin(t / 14000 + star.t) * 2 +
-            h * 8) %
-            h) +
-            h) %
-          h;
+            skyHeight * 8) %
+            skyHeight) +
+            skyHeight) %
+          skyHeight;
         c.globalAlpha = 0.12 + star.z * 0.52 + 0.11 * Math.cos(t / 2400 + star.t);
-        c.fillStyle = data && star.t > 5.65 ? '#f5c8a7' : star.z > 0.85 ? '#cfedff' : '#8dafcc';
-        if (data && star.z > 0.965) {
+        c.fillStyle = interactive && star.t > 5.65 ? '#f5c8a7' : star.z > 0.85 ? '#cfedff' : '#8dafcc';
+        if (interactive && star.z > 0.965) {
           c.globalAlpha *= 0.18;
           c.beginPath();
           c.arc(x, y, 3.4, 0, 7);
@@ -252,15 +341,14 @@ export function Space({
       if (t > 500 && comet < 1 && !reduced.matches) {
         c.strokeStyle = 'rgba(190,222,255,' + Math.sin(comet * Math.PI) * 0.55 + ')';
         c.beginPath();
-        c.moveTo(w * comet, h * (0.08 + 0.26 * comet));
-        c.lineTo(w * comet - 35, h * (0.08 + 0.26 * comet) - 12);
+        c.moveTo(skyWidth * comet, skyHeight * (0.08 + 0.26 * comet));
+        c.lineTo(skyWidth * comet - 35, skyHeight * (0.08 + 0.26 * comet) - 12);
         c.stroke();
       }
-      points = [];
       const centerX = w / 2 + camera.x,
         centerY = h / 2 + camera.y;
-      if (travel && !reduced.matches) {
-        const progress = Math.min(1, travel.age / 270);
+      if (travel && streak) {
+        const progress = streak;
         c.strokeStyle = 'rgba(142,219,255,' + 0.4 * Math.sin(progress * Math.PI) + ')';
         c.beginPath();
         for (const star of stars.slice(0, 66)) {
@@ -271,91 +359,93 @@ export function Space({
         }
         c.stroke();
       }
-      if (!layout) {
+      points = [];
+      const foreground = ctx!;
+      foreground.clearRect(0, 0, w, h);
+      if (!paint) {
         regions.forEach((r, i) => {
-          const regionY = w < 600 && data ? [0.24, 0.3, 0.51, 0.71, 0.77][i]! : r.y;
+          const regionY = w < 600 && interactive ? [0.24, 0.3, 0.51, 0.71, 0.77][i]! : r.y;
           const x = centerX + (r.x - 0.5) * w * camera.scale,
             y = centerY + (regionY - 0.5) * h * camera.scale;
           const width = Math.max(43, Math.min(w * 0.13, h * 0.22, 145)) * camera.scale;
           if (
-            data &&
+            interactive &&
             (x + width + 65 < 0 || x - width - 65 > w || y + width + 65 < 0 || y - width - 65 > h)
           )
             return;
           const a = (t / (r.period * 1000)) * Math.PI * 2 + i * 0.6;
-          const light = c.createRadialGradient(x, y, 0, x, y, width);
+          const light = foreground.createRadialGradient(x, y, 0, x, y, width);
           light.addColorStop(0, r.color + '17');
           light.addColorStop(1, r.color + '00');
-          c.fillStyle = light;
-          c.fillRect(x - width, y - width, width * 2, width * 2);
+          foreground.fillStyle = light;
+          foreground.fillRect(x - width, y - width, width * 2, width * 2);
           const cos = Math.cos(a),
             sin = Math.sin(a);
           for (const p of clouds[i]!) {
-            const drift = data ? 0.018 * Math.sin(t / (3600 + i * 750) + p.alpha * 12) : 0;
+            const drift = interactive ? 0.018 * Math.sin(t / (3600 + i * 750) + p.alpha * 12) : 0;
             const dx = p.x * cos - p.y * sin + drift,
               dy = p.x * sin + p.y * cos + drift * p.size;
             const underLabel =
-              data && Math.abs(dx * width) < 70 && dy * width * 0.76 > 22 && dy * width * 0.76 < 68;
-            c.globalAlpha = underLabel ? p.alpha * 0.22 : p.alpha;
-            c.fillStyle = r.color;
-            c.beginPath();
-            c.arc(
+              interactive && Math.abs(dx * width) < 70 && dy * width * 0.76 > 22 && dy * width * 0.76 < 68;
+            foreground.globalAlpha = underLabel ? p.alpha * 0.22 : p.alpha;
+            foreground.fillStyle = r.color;
+            foreground.beginPath();
+            foreground.arc(
               x + dx * width,
               y + dy * width * 0.76,
               p.size * Math.sqrt(camera.scale),
               0,
               Math.PI * 2,
             );
-            c.fill();
+            foreground.fill();
           }
-          c.globalAlpha = 1;
-          c.fillStyle = '#0a1726';
-          c.strokeStyle = r.color;
-          c.lineWidth = 1.3;
-          const core = data ? Math.min(28, w / 19) : 13;
-          c.beginPath();
-          c.arc(x, y, core, 0, Math.PI * 2);
-          c.fill();
-          c.stroke();
-          c.fillStyle = r.color;
-          c.save();
-          c.translate(x, y);
+          foreground.globalAlpha = 1;
+          foreground.fillStyle = '#0a1726';
+          foreground.strokeStyle = r.color;
+          foreground.lineWidth = 1.3;
+          const core = interactive ? Math.min(28, w / 19) : 13;
+          foreground.beginPath();
+          foreground.arc(x, y, core, 0, Math.PI * 2);
+          foreground.fill();
+          foreground.stroke();
+          foreground.fillStyle = r.color;
+          foreground.save();
+          foreground.translate(x, y);
           const iconScale = core / 24;
-          c.scale(iconScale, iconScale);
-          c.translate(-12, -12);
-          c.lineWidth = 1.8;
-          c.lineJoin = 'round';
-          c.lineCap = 'round';
-          c.stroke(icons.get(r.id)!);
-          c.restore();
-          c.textAlign = 'center';
-          if (data) {
-            c.font = '600 ' + (w < 600 ? 13 : 17) + 'px ' + (font || 'system-ui');
-            c.fillStyle = '#f0f4fa';
-            c.fillText(r.name, x, y + core + 21);
-            c.font = '11px system-ui';
-            c.fillStyle = '#aec3d9';
-            c.fillText((counts.get(r.id) ?? 0) + ' pessoas', x, y + core + 38);
+          foreground.scale(iconScale, iconScale);
+          foreground.translate(-12, -12);
+          foreground.lineWidth = 1.8;
+          foreground.lineJoin = 'round';
+          foreground.lineCap = 'round';
+          foreground.stroke(icons.get(r.id)!);
+          foreground.restore();
+          foreground.textAlign = 'center';
+          if (interactive) {
+            foreground.font = '600 ' + (w < 600 ? 13 : 17) + 'px ' + (font || 'system-ui');
+            foreground.fillStyle = '#f0f4fa';
+            foreground.fillText(r.name, x, y + core + 21);
+            foreground.font = '11px system-ui';
+            foreground.fillStyle = '#aec3d9';
+            foreground.fillText((counts.get(r.id) ?? 0) + ' pessoas', x, y + core + 38);
             points.push({ id: r.id, x, y, r: core + 32 });
           }
         });
       } else {
-        if (selection !== (latest.current.selected ?? '')) {
-          selection = latest.current.selected ?? '';
+        if (selection !== (props.selected ?? '')) {
+          selection = props.selected ?? '';
           flash = now;
           hue = (hue + 1 + Math.floor(Math.random() * (hues.length - 1))) % hues.length;
         }
         const color = hues[hue]!;
-        const entrance =
-          reduced.matches || latest.current.paused || age >= 720
-            ? 1
-            : 1 + 0.17 * Math.exp(-age / 210);
+        const entrance = !enteredArea || reduced.matches || age >= 420
+          ? 1
+          : 1 + 0.12 * (1 - easeInOut(age / 420));
         const k = camera.scale * base * entrance;
-        if (lastHits !== latest.current.hits) {
-          lastHits = latest.current.hits;
+        if (lastHits !== props.hits) {
+          lastHits = props.hits;
           hitSet = new Set(lastHits);
         }
-        points = paint!(c, {
+        points = paint(foreground, {
           width: w,
           height: h,
           cx: centerX,
@@ -365,8 +455,8 @@ export function Space({
           hovered,
           selected: selection,
           hits: hitSet,
-          search: normalize(latest.current.query),
-          fixed: reduced.matches || latest.current.paused,
+          search,
+          fixed: reduced.matches,
           age,
           time: t,
           burst: now - flash,
@@ -374,17 +464,33 @@ export function Space({
           font,
         });
       }
-      frame = requestAnimationFrame(draw);
+      if (fadeDuration) {
+        if (dissolve === 1) clearFade();
+        else {
+          el.style.opacity = String(dissolve);
+          previousLayer.style.opacity = String(1 - dissolve);
+        }
+      }
+      if (!reduced.matches) schedule();
+      else last = 0;
     }
     function visibility() {
       cancelAnimationFrame(frame);
-      if (!document.hidden) {
-        last = 0;
-        frame = requestAnimationFrame(draw);
+      frame = last = 0;
+      schedule();
+    }
+    function preferenceChanged() {
+      if (reduced.matches) {
+        age = Math.max(age, 500);
+        clearFade();
+        camera.advance(performance.now(), 0, false, true);
+        camera.stop();
       }
+      schedule();
     }
     visibility();
     document.addEventListener('visibilitychange', visibility);
+    reduced.addEventListener('change', preferenceChanged);
     function pos(e: MouseEvent) {
       const b = el!.getBoundingClientRect();
       return { x: e.clientX - b.left, y: e.clientY - b.top };
@@ -399,13 +505,13 @@ export function Space({
       if (e.key in steps) {
         e.preventDefault();
         const [x, y] = steps[e.key]!;
+        interrupt();
         camera.x += x;
         camera.y += y;
-        camera.stop();
-        dirty = true;
+        schedule();
       } else if (e.key === 'Home') {
         e.preventDefault();
-        controls.current.reset();
+        controls.current.center();
       }
     }
     function wheel(e: WheelEvent) {
@@ -417,7 +523,7 @@ export function Space({
       if (!e.isPrimary || e.button !== 0) return;
       const p = pos(e);
       unhover();
-      camera.stop();
+      interrupt();
       drag = { ...p, id: e.pointerId, last: performance.now(), distance: 0 };
       el!.setPointerCapture(e.pointerId);
     }
@@ -436,20 +542,20 @@ export function Space({
     function unhover() {
       if (hovered) {
         hovered = '';
-        dirty = true;
+        schedule();
       }
     }
     function move(e: PointerEvent) {
-      if (!drag && layout && e.pointerType !== 'touch') {
+      if (!drag && paint && e.pointerType !== 'touch') {
         const next = nearest(pos(e))?.id ?? '';
         if (next !== hovered) {
           hovered = next;
-          dirty = true;
+          schedule();
         }
         return;
       }
       if (!drag || e.pointerId !== drag.id) return;
-      dirty = true;
+      schedule();
       const p = pos(e),
         dt = Math.max(8, performance.now() - drag.last),
         dx = p.x - drag.x,
@@ -460,7 +566,7 @@ export function Space({
     }
     function up(e: PointerEvent) {
       if (!drag || e.pointerId !== drag.id) return;
-      if (performance.now() - drag.last > 90 || drag.distance < 5 || e.type === 'pointercancel')
+      if (reduced.matches || performance.now() - drag.last > 90 || drag.distance < 5 || e.type !== 'pointerup')
         camera.stop();
       if (drag.distance < 5 && e.type === 'pointerup') {
         const p = pos(e);
@@ -476,10 +582,14 @@ export function Space({
     el.addEventListener('pointerleave', unhover);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
+    el.addEventListener('lostpointercapture', up);
     return () => {
       cancelAnimationFrame(frame);
       disposed = true;
       observer.disconnect();
+      reduced.removeEventListener('change', preferenceChanged);
+      invalidate.current = () => {};
+      clearFade();
       el.removeEventListener('pointerleave', unhover);
       document.removeEventListener('visibilitychange', visibility);
       el.removeEventListener('keydown', key);
@@ -488,12 +598,16 @@ export function Space({
       el.removeEventListener('pointermove', move);
       el.removeEventListener('pointerup', up);
       el.removeEventListener('pointercancel', up);
+      el.removeEventListener('lostpointercapture', up);
     };
-  }, [data, area, layout]);
+  }, [interactive]);
   return (
     <div className={'space ' + (!data ? 'illustration' : '')}>
       {data && <div className="deep-sky" aria-hidden="true" ref={sky} />}
+      <canvas className="atmosphere" ref={atmosphere} aria-hidden="true" />
+      <canvas className="outgoing-map" ref={outgoing} aria-hidden="true" />
       <canvas
+        className="map-canvas"
         ref={canvas}
         aria-hidden={data ? undefined : true}
         tabIndex={data ? 0 : undefined}
@@ -511,10 +625,7 @@ export function Space({
           <button aria-label="Aumentar zoom" onClick={() => controls.current.zoom(1.25)}>
             +
           </button>
-          <button onClick={() => controls.current.reset()}>Centralizar</button>
-          <button aria-pressed={paused} onClick={() => setPaused(!paused)}>
-            {paused ? 'Animar' : 'Pausar'}
-          </button>
+          <button onClick={() => controls.current.center()}>Centralizar</button>
           <details>
             <summary>Lista</summary>
             <div className="node-list">

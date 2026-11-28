@@ -24,7 +24,11 @@ A entrada divide espaço e formulário em desktop e empilha em telas estreitas. 
 
 O grafo de departamento mantém título e filtros no alto, câmera na parte inferior, prévia lateral e assistente circular à direita. A prévia mostra competências, projetos e caminho para o perfil. Perfis usam breadcrumb, cabeçalho com avatar, dados profissionais e abas. A árvore de carreira mostra ações escolhidas pelo colaborador, com progresso legível em texto.
 
-Use elementos focáveis no DOM com nomes acessíveis, contraste WCAG AA, alvos de toque adequados, foco visível e retorno de foco após fechar painéis. Ações essenciais também funcionam por teclado. Em movimento reduzido, a entrada fica imediata, sem inércia, parallax, órbitas contínuas ou partículas de seleção. Ofereça pausa para a animação ambiente.
+Use elementos focáveis no DOM com nomes acessíveis, contraste WCAG AA, alvos de toque adequados, foco visível e retorno de foco após fechar painéis. Ações essenciais também funcionam por teclado. Em movimento reduzido, a entrada fica imediata, sem inércia, parallax, órbitas contínuas ou partículas de seleção.
+
+## Movimento
+
+O fundo estrelado e as órbitas avançam continuamente entre as projeções. Centralizar interpola posição e zoom em 500–900 ms no loop do Canvas. Arraste, setas e zoom assumem o controle a partir do enquadramento atual. Ao alternar modos no mesmo departamento, conserve a câmera e dissolva a projeção anterior. Painéis entram pela borda de origem e saem mais rapidamente. Abas e feedbacks usam transições breves de opacidade. Em movimento reduzido, a interface apresenta o estado de destino imediatamente.
 
 ## Components
 

@@ -15,6 +15,7 @@ test('explora o universo, consulta registros e registra sua contribuição', asy
   await page.screenshot({ path: testInfo.outputPath('login.png') });
   await page.getByRole('button', { name: 'Explorar universo' }).click();
   await expect(page.getByRole('heading', { name: 'Universo organizacional' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pausar', exact: true })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('universo.png') });
   await page.getByText('Lista', { exact: true }).click();
   await page.getByRole('button', { name: 'Tecnologia', exact: true }).click();
@@ -32,6 +33,16 @@ test('explora o universo, consulta registros e registra sua contribuição', asy
   await page.getByRole('button', { name: 'Mariana Alves', exact: true }).click();
   await page.screenshot({ path: testInfo.outputPath('previa.png') });
   await page.getByRole('link', { name: 'Abrir perfil completo' }).click();
+  for (const [tab, title] of [
+    ['Conexões', 'Conexões por projeto'],
+    ['Trajetória', 'Trajetória'],
+    ['Projetos', 'Projetos e contribuições'],
+    ['Visão geral', 'Sobre'],
+  ]) {
+    await page.getByRole('button', { name: tab, exact: true }).click();
+    const section = page.getByRole('heading', { name: title, exact: true }).locator('xpath=ancestor::section[1]');
+    await expect(section).toHaveCSS('border-top-width', '0px');
+  }
   await page.getByRole('button', { name: 'Editar apresentação' }).click();
   await expect(page.getByLabel('Apresentação', { exact: true })).toBeFocused();
   await page
@@ -77,7 +88,7 @@ test('em 390 px percorre as cinco áreas, move a câmera e recompõe a vista ini
     await expect(page.getByRole('heading', { name: area, exact: true })).toBeVisible();
     if (area !== 'Tecnologia') await page.getByRole('link', { name: '← Universo' }).click();
   }
-  const canvas = page.locator('.scene canvas');
+  const canvas = page.getByLabel(/^Mapa interativo/);
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error('Canvas do departamento ausente');
   const x = bounds.x + bounds.width * 0.51,
@@ -148,7 +159,7 @@ test('registra Home e cinco escalas com os controles fixos', async ({ page }, te
   await page.getByText('Lista', { exact: true }).click();
   await page.getByRole('button', { name: 'Tecnologia', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Tecnologia', exact: true })).toBeVisible();
-  const canvas = page.locator('.scene canvas');
+  const canvas = page.getByLabel(/^Mapa interativo/);
   const controls = page.getByRole('button', { name: 'Centralizar' });
   const initial = await controls.boundingBox();
   for (const zoom of [0.35, 0.5, 1, 2, 4]) {

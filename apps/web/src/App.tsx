@@ -187,18 +187,30 @@ export function App() {
     [kind, setKind] = useState<Kind>(projectionFromRoute),
     [query, setQuery] = useState(''),
     [selected, setSelected] = useState(''),
+    [previewId, setPreviewId] = useState(''),
     [hits, setHits] = useState<string[]>([]);
   const data = directory.status === 'ready' ? directory.data : null;
   const epoch = useRef(0);
   const searchInput = useRef<HTMLInputElement>(null);
   const previewClose = useRef<HTMLButtonElement>(null);
   const fromSearch = useRef(false);
+  const previewPanel = useRef<HTMLElement>(null);
+  const previewSource = useRef<HTMLElement | null>(null);
+  const sceneTitle = useRef<HTMLHeadingElement>(null);
+  const sceneId = page === 'evidencias' ? page : page === 'area' ? id : 'universo';
+  const previousScene = useRef(sceneId);
+  useEffect(() => {
+    if (previousScene.current !== sceneId) sceneTitle.current?.focus({ preventScroll: true });
+    previousScene.current = sceneId;
+  }, [sceneId]);
 
   const closePreview = useCallback(() => {
     setSelected('');
     if (fromSearch.current) {
       fromSearch.current = false;
       searchInput.current?.focus();
+    } else if (previewPanel.current?.contains(document.activeElement)) {
+      previewSource.current?.focus({ preventScroll: true });
     }
   }, []);
 
@@ -360,7 +372,7 @@ export function App() {
     location.hash = '/universo';
   }
   const person = data?.people.find((p) => p.id === id);
-  const preview = data?.people.find((p) => p.id === selected);
+  const preview = data?.people.find((p) => p.id === previewId);
   const nav = [
     ['universo', 'Universo'],
     ['projetos', 'Projetos'],
@@ -374,6 +386,8 @@ export function App() {
       location.hash = '/projetos/' + key;
       return;
     }
+    previewSource.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setPreviewId(key);
     setSelected(key);
   }
   return (
@@ -415,7 +429,7 @@ export function App() {
       ) : (
         <>
           {isMap ? (
-            <main className="scene" key={evidenceView ? 'evidence' : (area?.id ?? 'home')}>
+            <main className="scene">
               <Space
                 data={data}
                 area={evidenceView ? 'evidence' : area?.id}
@@ -429,7 +443,7 @@ export function App() {
                   location.hash = '/area/' + key;
                 }}
               />
-              <div className="scene-head">
+              <div className="scene-head" key={sceneId}>
                 {evidenceView ? (
                   <button onClick={restoreUniverse}>Restaurar universo</button>
                 ) : area ? (
@@ -437,7 +451,7 @@ export function App() {
                 ) : (
                   <small>YouShop / Universo</small>
                 )}
-                <h1>
+                <h1 ref={sceneTitle} tabIndex={-1}>
                   {evidenceView ? 'Grafo de evidências' : (area?.name ?? 'Universo organizacional')}
                 </h1>
                 <p>
@@ -497,6 +511,7 @@ export function App() {
                             onClick={() => {
                               fromSearch.current = true;
                               if (p.id === selected) previewClose.current?.focus();
+                              setPreviewId(p.id);
                               setSelected(p.id);
                               setQuery('');
                             }}
@@ -513,8 +528,8 @@ export function App() {
                   )}
                 </div>
               )}
-              {selected && (
-                <aside className="preview">
+              {previewId && (
+                <aside ref={previewPanel} className="preview" hidden={!selected} inert={!selected}>
                   <button
                     ref={previewClose}
                     className="close"
@@ -523,44 +538,46 @@ export function App() {
                   >
                     ×
                   </button>
-                  <small>{preview ? 'Perfil rápido' : 'Competência registrada'}</small>
-                  {preview ? (
-                    <>
-                      <Initials name={preview.name} />
-                      <h2>{preview.name}</h2>
-                      <p>{preview.role}</p>
-                      <p>{preview.bio}</p>
-                      <div className="tags">
-                        {preview.skills.map((s) => (
-                          <span key={s}>{s}</span>
-                        ))}
-                      </div>
-                      <h3>Projetos recentes</h3>
-                      {data.memberships
-                        .filter((m) => m.personId === preview.id)
-                        .slice(0, 3)
-                        .map((m) => (
-                          <a
-                            className="evidence"
-                            href={'#/projetos/' + m.projectId}
-                            key={m.projectId}
-                          >
-                            {data.projects.find((p) => p.id === m.projectId)?.name}
-                          </a>
-                        ))}
-                      <a className="primary launch" href={'#/perfil/' + preview.id}>
-                        Abrir perfil completo →
-                      </a>
-                    </>
-                  ) : (
-                    <>
-                      <h2>{selected}</h2>
-                      <p>
-                        {data.people.filter((p) => p.skills.includes(selected)).length} pessoas com
-                        experiência registrada.
-                      </p>
-                    </>
-                  )}
+                  <div className="preview-content" key={previewId}>
+                    <small>{preview ? 'Perfil rápido' : 'Competência registrada'}</small>
+                    {preview ? (
+                      <>
+                        <Initials name={preview.name} />
+                        <h2>{preview.name}</h2>
+                        <p>{preview.role}</p>
+                        <p>{preview.bio}</p>
+                        <div className="tags">
+                          {preview.skills.map((s) => (
+                            <span key={s}>{s}</span>
+                          ))}
+                        </div>
+                        <h3>Projetos recentes</h3>
+                        {data.memberships
+                          .filter((m) => m.personId === preview.id)
+                          .slice(0, 3)
+                          .map((m) => (
+                            <a
+                              className="evidence"
+                              href={'#/projetos/' + m.projectId}
+                              key={m.projectId}
+                            >
+                              {data.projects.find((p) => p.id === m.projectId)?.name}
+                            </a>
+                          ))}
+                        <a className="primary launch" href={'#/perfil/' + preview.id}>
+                          Abrir perfil completo →
+                        </a>
+                      </>
+                    ) : (
+                      <>
+                        <h2>{previewId}</h2>
+                        <p>
+                          {data.people.filter((p) => p.skills.includes(previewId)).length} pessoas com
+                          experiência registrada.
+                        </p>
+                      </>
+                    )}
+                  </div>
                 </aside>
               )}
             </main>
@@ -594,7 +611,7 @@ export function App() {
             personNames={new Map(data.people.map((p) => [p.id, p.name]))}
             context={{
               departmentId: area?.id,
-              personId: preview?.id ?? (page === 'perfil' ? person?.id : undefined),
+              personId: (selected ? preview?.id : undefined) ?? (page === 'perfil' ? person?.id : undefined),
               projectId:
                 page === 'projetos' && data.projects.some((p) => p.id === id) ? id : undefined,
               filter: kind,
