@@ -34,6 +34,8 @@ export const directorySchema = z.object({
       trajectory: z.array(z.string()),
       goal: z.string(),
       mentor: z.boolean(),
+      isShared: z.boolean().optional(),
+      mentorSkills: z.array(z.string()).optional(),
     }),
   ),
   projects: z.array(

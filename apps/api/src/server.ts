@@ -17,6 +17,7 @@ if (isProduction && !existsSync(new URL('../../web/dist/index.html', import.meta
 const db = connectDatabase(config.DATABASE_URL);
 const app = createApp({
   isProduction,
+  db,
   webDist: isProduction ? webDist : undefined,
   loadDirectory: () => loadDirectory(db),
   checkDatabase: async () => {

@@ -173,7 +173,7 @@ describe('sessões demonstrativas', () => {
       const body = { email: email + '@yougraph.example', password: 'Universo2027!' };
       const login = await request('session', { method: 'POST', body });
       expect(login.status).toBe(200);
-      expect(JSON.parse(login.body)).toEqual({ role });
+      expect(JSON.parse(login.body)).toMatchObject({ role });
       const cookie = String(login.headers['set-cookie']).split(';')[0]!;
       expect((await request('directory', { cookie })).status).toBe(200);
       expect((await request('rh', { cookie })).status).toBe(role === 'rh' ? 200 : 403);

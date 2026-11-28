@@ -8,6 +8,7 @@ import type { Kind } from './atlas';
 import { Space } from './Space';
 import { Assistant } from './Assistant';
 import { Career, HR, Initials, Profile, Projects, Skills } from './Pages';
+import { SelectField } from './FormControls';
 
 function Brand() {
   return (
@@ -33,14 +34,16 @@ export function Login({
   clearError,
   busy,
   error,
+  register,
 }: {
   enter: (input: LoginInput) => void;
   clearError: () => void;
   busy: boolean;
   error: string;
+  register: (input: { name: string; email: string; password: string; confirmPassword: string; departmentId: string; role: string }) => void;
 }) {
   const [role, setRole] = useState<Persona>('colaborador');
-  const [traditional, setTraditional] = useState(false);
+  const [mode, setMode] = useState<'demo' | 'traditional' | 'register'>('demo');
   return (
     <main className="login">
       <div className="login-art">
@@ -61,23 +64,37 @@ export function Login({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (!traditional) {
+            if (mode === 'demo') {
               enter({ role });
               return;
             }
             const fields = new FormData(e.currentTarget);
+            if (mode === 'register') {
+              register({ name: String(fields.get('name')), email: String(fields.get('email')), password: String(fields.get('password')), confirmPassword: String(fields.get('confirmPassword')), departmentId: String(fields.get('departmentId')), role: String(fields.get('jobTitle')) });
+              return;
+            }
             enter({ email: String(fields.get('email')), password: String(fields.get('password')) });
           }}
         >
-          <small>Acesso demonstrativo</small>
-          <h2>Entre no universo.</h2>
-          {traditional ? (
+          <small>{mode === 'register' ? 'Nova conta' : 'Acesso demonstrativo'}</small>
+          <h2>{mode === 'register' ? 'Crie seu perfil.' : 'Entre no universo.'}</h2>
+          {mode !== 'demo' ? (
             <fieldset key="credentials">
-              <legend>Entre com sua conta fictícia</legend>
-              <label>
-                E-mail
+              <legend>{mode === 'register' ? 'Seus dados profissionais' : 'Entre com sua conta'}</legend>
+              {mode === 'register' && <>
+                <label className="field"><span>Nome completo</span><input autoFocus name="name" autoComplete="name" required minLength={2} maxLength={100} /></label>
+                <div className="form-row">
+                  <SelectField id="departmentId" label="Departamento" required>
+                    <option value="tech">Tecnologia</option><option value="prod">Produto</option><option value="rh">Recursos Humanos</option><option value="ops">Operações</option><option value="mkt">Marketing</option>
+                  </SelectField>
+                  <label className="field"><span>Cargo</span><input name="jobTitle" required minLength={2} maxLength={100} /></label>
+                </div>
+                <p className="field-hint">Seu perfil começa privado. Você pode compartilhá-lo depois, nas configurações do perfil.</p>
+              </>}
+                <label className="field">
+                <span>E-mail</span>
                 <input
-                  autoFocus
+                  autoFocus={mode === 'traditional'}
                   name="email"
                   type="email"
                   autoComplete="username"
@@ -85,16 +102,18 @@ export function Login({
                   maxLength={254}
                 />
               </label>
-              <label>
-                Senha
+              <label className="field">
+                <span>Senha</span>
                 <input
                   name="password"
                   type="password"
-                  autoComplete="current-password"
+                  autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                   required
+                  minLength={mode === 'register' ? 10 : undefined}
                   maxLength={128}
                 />
               </label>
+              {mode === 'register' && <label className="field"><span>Confirmar senha</span><input name="confirmPassword" type="password" autoComplete="new-password" required minLength={10} maxLength={128} /></label>}
             </fieldset>
           ) : (
             <>
@@ -123,22 +142,24 @@ export function Login({
             </>
           )}
           <button className="primary launch" disabled={busy}>
-            {busy ? 'Entrando…' : traditional ? 'Entrar' : 'Explorar universo'} <span>→</span>
+            {busy ? 'Aguarde…' : mode === 'register' ? 'Criar conta' : mode === 'traditional' ? 'Entrar' : 'Explorar universo'} <span>→</span>
           </button>
-          {error && <p role="alert">{error}</p>}
+          {error && <p className="form-feedback error" role="alert">{error}</p>}
           <button
             type="button"
             className="switch-login"
             disabled={busy}
             onClick={() => {
               clearError();
-              setTraditional(!traditional);
+              setMode(mode === 'demo' ? 'traditional' : 'demo');
             }}
           >
-            {traditional
+            {mode !== 'demo'
               ? 'Voltar aos acessos demonstrativos'
               : 'Sua conta não está aqui? Entre com outra conta.'}
           </button>
+          {mode === 'traditional' && <button type="button" className="switch-login" disabled={busy} onClick={() => { clearError(); setMode('register'); }}>Ainda não tem conta? Criar perfil</button>}
+          {mode === 'register' && <button type="button" className="switch-login" disabled={busy} onClick={() => { clearError(); setMode('traditional'); }}>Já tenho uma conta</button>}
         </form>
       </div>
     </main>
@@ -152,6 +173,8 @@ function projectionFromRoute(): Kind {
 }
 export function App() {
   const [role, setRole] = useState<Persona | null>(null),
+    [accountPersonId, setAccountPersonId] = useState<string | null>(null),
+    [persistentAccount, setPersistentAccount] = useState(false),
     [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false);
   const [directory, setDirectory] = useState<DirectoryState>({ status: 'loading' }),
@@ -163,6 +186,21 @@ export function App() {
     [hits, setHits] = useState<string[]>([]);
   const data = directory.status === 'ready' ? directory.data : null;
   const epoch = useRef(0);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const previewClose = useRef<HTMLButtonElement>(null);
+  const fromSearch = useRef(false);
+
+  const closePreview = useCallback(() => {
+    setSelected('');
+    if (fromSearch.current) {
+      fromSearch.current = false;
+      searchInput.current?.focus();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (selected && fromSearch.current) previewClose.current?.focus();
+  }, [selected]);
   const refresh = useCallback(async () => {
     const current = ++epoch.current;
     setDirectory((previous) => (previous.status === 'ready' ? previous : { status: 'loading' }));
@@ -184,7 +222,7 @@ export function App() {
     (async () => {
       try {
         const restored = await api('session');
-        if (active && restored.role) setRole(personaSchema.parse(restored.role));
+        if (active && restored.role) { setRole(personaSchema.parse(restored.role)); setAccountPersonId(restored.personId ?? null); setPersistentAccount(restored.persistent === true); }
       } catch {
         if (active)
           setError(
@@ -206,6 +244,7 @@ export function App() {
   }, [role, refresh]);
   useEffect(() => {
     function change() {
+      fromSearch.current = false;
       setRoute(route());
       setSelected('');
       setKind(projectionFromRoute());
@@ -219,6 +258,8 @@ export function App() {
       epoch.current++;
       setDirectory({ status: 'loading' });
       setRole(null);
+      setAccountPersonId(null);
+      setPersistentAccount(false);
       setHits([]);
       setSelected('');
       setError('Sua sessão expirou. Escolha uma identidade para entrar novamente.');
@@ -228,17 +269,19 @@ export function App() {
   }, []);
   useEffect(() => {
     const esc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelected('');
+      if (e.key === 'Escape' && !e.defaultPrevented) closePreview();
     };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
-  }, []);
+  }, [closePreview]);
   async function enter(input: LoginInput) {
     setBusy(true);
     setError('');
     try {
       const result = await api('session', 'POST', input);
       setRole(personaSchema.parse(result.role));
+      setAccountPersonId(result.personId ?? null);
+      setPersistentAccount(result.persistent === true);
       location.hash = '/universo';
     } catch (cause) {
       setError(
@@ -250,6 +293,18 @@ export function App() {
       setBusy(false);
     }
   }
+  async function register(input: { name: string; email: string; password: string; confirmPassword: string; departmentId: string; role: string }) {
+    setBusy(true); setError('');
+    try {
+      const result = await api('register', 'POST', input);
+      setRole(personaSchema.parse(result.role));
+      setAccountPersonId(result.personId);
+      setPersistentAccount(true);
+      location.hash = '/universo';
+    } catch (cause) {
+      setError(cause instanceof DirectoryRequestError ? cause.message : 'Falha ao criar a conta. Verifique a conexão com a API.');
+    } finally { setBusy(false); }
+  }
   async function leave() {
     try {
       await api('session', 'DELETE');
@@ -259,6 +314,8 @@ export function App() {
     }
     epoch.current++;
     setRole(null);
+    setAccountPersonId(null);
+    setPersistentAccount(false);
     setDirectory({ status: 'loading' });
     setError('');
     setHits([]);
@@ -271,8 +328,8 @@ export function App() {
       </main>
     );
   if (!role)
-    return <Login enter={enter} clearError={() => setError('')} busy={busy} error={error} />;
-  const ownId = identities[role].personId,
+    return <Login enter={enter} register={register} clearError={() => setError('')} busy={busy} error={error} />;
+  const ownId = accountPersonId ?? identities[role].personId,
     own = data?.people.find((p) => p.id === ownId);
   const area = page === 'area' ? regions.find((r) => r.id === id) : undefined;
   const isMap = !page || page === 'universo' || !!area;
@@ -286,6 +343,7 @@ export function App() {
     ...(role === 'rh' ? [['rh', 'Visão RH']] : []),
   ];
   function pick(key: string) {
+    fromSearch.current = false;
     if (data?.projects.some((p) => p.id === key)) {
       location.hash = '/projetos/' + key;
       return;
@@ -370,10 +428,18 @@ export function App() {
                 )}
               </div>
               {area && (
-                <div className="search">
+                <div className="search" onKeyDown={(event) => {
+                  if (event.key === 'Escape' && query) {
+                    event.stopPropagation();
+                    event.preventDefault();
+                    setQuery('');
+                    searchInput.current?.focus();
+                  }
+                }}>
                   <label>
                     Buscar colaborador
                     <input
+                      ref={searchInput}
                       type="search"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
@@ -392,6 +458,8 @@ export function App() {
                           <button
                             key={p.id}
                             onClick={() => {
+                              fromSearch.current = true;
+                              if (p.id === selected) previewClose.current?.focus();
                               setSelected(p.id);
                               setQuery('');
                             }}
@@ -411,9 +479,10 @@ export function App() {
               {selected && (
                 <aside className="preview">
                   <button
+                    ref={previewClose}
                     className="close"
                     aria-label="Fechar prévia"
-                    onClick={() => setSelected('')}
+                    onClick={closePreview}
                   >
                     ×
                   </button>
@@ -464,6 +533,7 @@ export function App() {
               person={person}
               data={data}
               own={ownId === person.id}
+              persistent={persistentAccount}
               refresh={refresh}
             />
           ) : page === 'projetos' ? (
@@ -471,7 +541,7 @@ export function App() {
           ) : page === 'competencias' ? (
             <Skills data={data} />
           ) : page === 'carreira' ? (
-            <Career person={own} refresh={refresh} />
+            <Career person={own} data={data} persistent={persistentAccount} refresh={refresh} />
           ) : page === 'rh' && role === 'rh' ? (
             <HR />
           ) : (

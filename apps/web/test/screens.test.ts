@@ -39,7 +39,7 @@ describe('componentes da experiência', () => {
   });
   it('renderiza as três identidades e uma alternativa de teclado para cada departamento', () => {
     const login = renderToStaticMarkup(
-      createElement(Login, { enter: () => {}, clearError: () => {}, busy: false, error: '' }),
+      createElement(Login, { enter: () => {}, clearError: () => {}, busy: false, error: '', register: () => {} }),
     );
     expect(login.match(/type="radio"/g)).toHaveLength(3);
     const universe = renderToStaticMarkup(createElement(Space, { data }));
@@ -49,9 +49,14 @@ describe('componentes da experiência', () => {
   it('mostra dados de projeto e perfil e limita o controle de edição ao próprio perfil', () => {
     const person = data.people[0]!,
       refresh = async () => {};
-    const render = (own: boolean) =>
-      renderToStaticMarkup(createElement(Profile, { person, own, refresh, data }));
+    const render = (own: boolean, persistent = false) =>
+      renderToStaticMarkup(createElement(Profile, { person, own, persistent, refresh, data }));
     expect(render(true)).toContain('Editar apresentação');
+    expect(render(true)).not.toContain('Excluir minha conta');
+    expect(render(false, true)).not.toContain('Excluir minha conta');
+    const ownProfile = render(true, true);
+    expect(ownProfile).toContain('class="danger"');
+    expect(ownProfile.indexOf('Excluir minha conta')).toBeGreaterThan(ownProfile.indexOf('Seções do perfil'));
     expect(render(false)).not.toContain('Editar apresentação');
     expect(render(false)).toContain('Checkout integrado');
     expect(render(false)).toContain(person.goal);

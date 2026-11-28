@@ -31,8 +31,33 @@ model Person {
   trajectory String[]
   goal String
   mentor Boolean
+  account UserAccount?
+  isShared Boolean @default(true)
+  developmentProgress Int @default(0)
+  mentorSkills String[] @default([])
   memberships Membership[]
   @@index([departmentId])
+}
+
+model UserAccount {
+  id String @id
+  email String @unique
+  passwordHash String
+  personId String @unique
+  person Person @relation(fields: [personId], references: [id], onDelete: Cascade)
+  sessions AuthSession[]
+  createdAt DateTime @default(now())
+  @@map("user_accounts")
+}
+
+model AuthSession {
+  tokenHash String @id
+  accountId String
+  account UserAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([expiresAt])
+  @@map("auth_sessions")
 }
 
 model Project {

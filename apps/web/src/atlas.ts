@@ -122,6 +122,7 @@ export function graph(data: Directory, area: string, kind: Kind) {
   // Rotate the sample through the roster on large projections. Every evidence edge
   // still exerts attraction, while a node repels at most ~160 peers per iteration.
   const stride = Math.max(1, Math.ceil(nodes.length / 180));
+  const connected = new Set(links.flatMap(({ a, b }) => [a.id, b.id]));
   for (let step = 0; step < 55; step++) {
     for (let i = 0; i < nodes.length; i++)
       for (let j = i + 1 + (step % stride); j < nodes.length; j += stride) {
@@ -144,6 +145,14 @@ export function graph(data: Directory, area: string, kind: Kind) {
       b.x -= x * pull;
       b.y -= y * pull;
     }
+    // Isolated collaborators have no evidence edge to anchor them. A gentle
+    // positional tether keeps them in the department cluster while repulsion
+    // still gives the simulation room to settle them naturally.
+    for (const node of nodes)
+      if (node.type === 'person' && !connected.has(node.id)) {
+        node.x *= 0.97;
+        node.y *= 0.97;
+      }
   }
   if (nodes.length) {
     const xs = nodes.map((n) => n.x),

@@ -25,14 +25,21 @@ test('explora o universo, consulta registros e registra sua contribuição', asy
   await page.getByRole('searchbox', { name: 'Buscar colaborador' }).fill('Mariana');
   await page.getByRole('button', { name: 'Mariana Alves', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Mariana Alves' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Fechar prévia' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('searchbox', { name: 'Buscar colaborador' })).toBeFocused();
+  await page.getByRole('searchbox', { name: 'Buscar colaborador' }).fill('Mariana');
+  await page.getByRole('button', { name: 'Mariana Alves', exact: true }).click();
   await page.screenshot({ path: testInfo.outputPath('previa.png') });
   await page.getByRole('link', { name: 'Abrir perfil completo' }).click();
   await page.getByRole('button', { name: 'Editar apresentação' }).click();
+  await expect(page.getByLabel('Apresentação', { exact: true })).toBeFocused();
   await page
     .getByLabel('Apresentação', { exact: true })
     .fill('Sou uma pessoa fictícia testando o perfil.');
-  await page.getByRole('button', { name: 'Salvar', exact: true }).click();
+  await page.getByRole('button', { name: 'Salvar perfil', exact: true }).click();
   await expect(page.getByText('Sou uma pessoa fictícia testando o perfil.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Editar apresentação' })).toBeFocused();
   await page.getByRole('button', { name: 'Abrir YouGraph AI' }).click();
   await page
     .getByLabel('O que você quer explorar?')

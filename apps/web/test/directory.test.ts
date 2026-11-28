@@ -51,6 +51,19 @@ describe('base sintética e evidências', () => {
       }
     }
   });
+  it('mantém um perfil recém-criado sem relações dentro da constelação do departamento', () => {
+    const data = structuredClone(directory);
+    data.people.push({
+      id: 'user-new', name: 'Joana Exemplo', departmentId: 'tech', role: 'Engenheira',
+      bio: '', skills: [], softSkill: '', certificate: '', trajectory: [], goal: '', mentor: false,
+      isShared: false, developmentProgress: 0, mentorSkills: [],
+    });
+    const projection = graph(data, 'tech', 'Pessoas');
+    const newcomer = projection.nodes.find((node) => node.id === 'user-new')!;
+    const radii = projection.nodes.filter((node) => node.id !== newcomer.id).map((node) => Math.hypot(node.x, node.y)).sort((a, b) => a - b);
+    expect(projection.links.some(({ a, b }) => a.id === newcomer.id || b.id === newcomer.id)).toBe(false);
+    expect(Math.hypot(newcomer.x, newcomer.y)).toBeLessThan(radii[Math.floor(radii.length * 0.9)]!);
+  });
   it('projeta vínculos entre pessoas, competências e projetos com coordenadas finitas', () => {
     for (const kind of ['Projetos', 'Competências'] as const) {
       const { nodes, links } = graph(directory, 'tech', kind);

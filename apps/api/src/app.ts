@@ -7,12 +7,14 @@ import { apiErrorSchema, livenessSchema, readinessSchema } from '@yougraph/contr
 
 import type { Directory } from '@yougraph/contracts';
 import { demoRouter } from './demo.js';
+import type { PrismaClient } from './generated/prisma/client.js';
 
 interface AppOptions {
   loadDirectory?: () => Promise<Directory>;
   checkDatabase: () => Promise<void>;
   webDist?: string;
   isProduction?: boolean;
+  db?: PrismaClient;
 }
 
 const live = livenessSchema.parse({ service: 'yougraph-api', status: 'ok' });
@@ -24,6 +26,7 @@ export function createApp({
   webDist,
   loadDirectory,
   isProduction = false,
+  db,
 }: AppOptions) {
   const app = express();
   app.disable('x-powered-by');
@@ -63,7 +66,8 @@ export function createApp({
     }
   });
 
-  if (loadDirectory) app.use('/api/demo', demoRouter(loadDirectory, isProduction));
+  if (loadDirectory)
+    app.use('/api/demo', demoRouter(loadDirectory, isProduction, db));
 
   app.use('/api', (_request, response) => {
     response.status(404).json(notFound);
@@ -142,15 +146,13 @@ export function createApp({
       });
     } else console.error('YouGraph API', { code: code ?? 'internal_error' });
     if (directoryFailure && (missing || disconnected || invalid)) {
-      response
-        .status(invalid ? 500 : 503)
-        .json({
-          error: missing
-            ? 'directory_schema_missing'
-            : invalid
-              ? 'directory_invalid'
-              : 'directory_unavailable',
-        });
+      response.status(invalid ? 500 : 503).json({
+        error: missing
+          ? 'directory_schema_missing'
+          : invalid
+            ? 'directory_invalid'
+            : 'directory_unavailable',
+      });
       return;
     }
     response.status(500).json(internalError);
