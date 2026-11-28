@@ -18,9 +18,15 @@ export interface LlmTurn {
   outputTokens?: number;
   requests?: number;
 }
+export interface UsageMeter {
+  reserve(tokens: number): Promise<string>;
+  settle(reservation: string, tokens: number): Promise<void>;
+  cooldown(seconds: number): Promise<void>;
+}
+
 export interface Provider {
   model: string;
-  start(signal: AbortSignal): LlmTurn;
+  start(signal: AbortSignal, meter?: UsageMeter): LlmTurn;
 }
 
 export type ProviderFailure =
@@ -44,10 +50,15 @@ const validationCodes = new Set(['tool_use_failed', 'json_validate_failed', 'jso
 const transportCodes = new Set(['EAI_AGAIN', 'ENOTFOUND', 'ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'UND_ERR_CONNECT_TIMEOUT', 'EPERM']);
 const tokenCodes = new Set(['context_length_exceeded', 'max_tokens_exceeded', 'max_completion_tokens_exceeded']);
 
+function retrySeconds(response: Response) {
+  const value = response.headers.get('retry-after');
+  if (!value) return;
+  const seconds = /^[0-9]{1,5}$/.test(value) ? Number(value) : (Date.parse(value) - Date.now()) / 1000;
+  return Number.isFinite(seconds) ? Math.min(3600, Math.max(1, Math.ceil(seconds))) : undefined;
+}
+
 async function classify(response: Response, stage: 'plan' | 'select') {
-  const rawRetry = response.headers.get('retry-after');
-  const retryAfter = rawRetry && /^[0-9]{1,5}$/.test(rawRetry)
-    ? Math.min(3600, Math.max(1, Number(rawRetry))) : undefined;
+  const retryAfter = retrySeconds(response);
   // Read only machine codes. Error messages can echo prompts or generated content.
   const payload = await response.json().catch(() => undefined);
   const code = typeof payload?.error?.code === 'string' ? payload.error.code : '';
@@ -94,27 +105,33 @@ const { $schema: _selectionDialect, ...selection } = z.toJSONSchema(selectionSch
 export function groq(model: string, key: string, fetcher: typeof fetch = fetch): Provider {
   return {
     model,
-    start(signal) {
+    start(signal, meter) {
       async function send(stage: 'plan' | 'select', input: string, options: Record<string, unknown>) {
-        let response: Response;
+        const maxCompletion = 650;
+        const bodyText = JSON.stringify({
+          model,
+          max_completion_tokens: maxCompletion,
+          reasoning_effort: 'low',
+          reasoning_format: 'hidden',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: input },
+          ],
+          ...options,
+        });
         signal.throwIfAborted();
+        // Charge UTF-8 bytes as a conservative input estimate, plus framing and
+        // the completion cap. Reconcile only from a valid provider usage report.
+        const reservation = await meter?.reserve(Buffer.byteLength(bodyText) + 256 + maxCompletion);
+        signal.throwIfAborted();
+        let response: Response;
         turn.requests++;
         try {
           response = await fetcher('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
             signal,
             headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              model,
-              max_completion_tokens: 650,
-              reasoning_effort: 'low',
-              reasoning_format: 'hidden',
-              messages: [
-                { role: 'system', content: systemPrompt },
-                { role: 'user', content: input },
-              ],
-              ...options,
-            }),
+            body: bodyText,
           });
         } catch (error) {
           signal.throwIfAborted();
@@ -124,11 +141,13 @@ export function groq(model: string, key: string, fetcher: typeof fetch = fetch):
             ? 'timeout' : 'unavailable';
           throw new ProviderError(kind, stage, undefined, undefined, undefined, transportCode);
         }
+        if (response.status === 429) await meter?.cooldown(retrySeconds(response) ?? 60);
         if (!response.ok) throw await classify(response, stage);
         const body = envelope.safeParse(await response.json().catch(() => undefined));
         signal.throwIfAborted();
         if (!body.success) throw new ProviderError('validation', stage);
         const usage = body.data.usage;
+        if (reservation && usage) await meter?.settle(reservation, usage.total_tokens);
         turn.tokens += usage?.total_tokens ?? 0;
         turn.inputTokens += usage?.prompt_tokens ?? 0;
         turn.outputTokens += usage?.completion_tokens ?? 0;

@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import type { Socket } from 'node:net';
@@ -8,8 +9,12 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import { livenessSchema, readinessSchema } from '@yougraph/contracts';
 import { makeDirectory } from '../prisma/directory.js';
 import { createApp } from '../src/app.js';
+import { runtimeFixture } from './runtime-fixture.js';
 import { groq } from '../src/ai/provider.js';
 import { readConfig } from '../src/config.js';
+import { connectDatabase } from '../src/db.js';
+import { loadDirectory } from '../src/directory.js';
+import { postgresRuntime, RuntimeLimit } from '../src/runtime.js';
 
 type App = ReturnType<typeof createApp>;
 
@@ -18,7 +23,7 @@ function get(
   app: App,
   url: string,
   accept = 'application/json',
-  options: { method?: string; cookie?: string; body?: unknown; site?: string } = {},
+  options: { method?: string; cookie?: string; body?: unknown; site?: string; origin?: string } = {},
 ) {
   return new Promise<{
     status: number;
@@ -43,6 +48,7 @@ function get(
     request.headers.accept = accept;
     if (options.cookie) request.headers.cookie = options.cookie;
     if (options.site) request.headers['sec-fetch-site'] = options.site;
+    if (options.origin) request.headers.origin = options.origin;
     if (options.body !== undefined) {
       const payload = JSON.stringify(options.body);
       request.headers['content-type'] = 'application/json';
@@ -152,6 +158,7 @@ describe('sessões demonstrativas', () => {
     const app = createApp({
       checkDatabase: async () => {},
       loadDirectory,
+      runtime: runtimeFixture(),
     });
     const request = (path: string, options: Parameters<typeof get>[3] = {}) =>
       get(app, base + path, 'application/json', options);
@@ -286,6 +293,7 @@ describe('API do assistente', () => {
     const app = createApp({
       checkDatabase: async () => {},
       loadDirectory: async () => makeDirectory(),
+      runtime: runtimeFixture(),
     });
     const call = (path: string, options: Parameters<typeof get>[3] = {}) =>
       get(app, '/api/demo/' + path, 'application/json', options);
@@ -337,6 +345,7 @@ describe('API do assistente', () => {
     const app = createApp({
       checkDatabase: async () => {},
       loadDirectory: async () => makeDirectory(),
+      runtime: runtimeFixture(),
       assistantProvider: groq('openai/gpt-oss-20b', 'test-only', transport),
     });
     const login = await get(app, '/api/demo/session', 'application/json', {
@@ -359,6 +368,7 @@ describe('API do assistente', () => {
     const app = createApp({
       checkDatabase: async () => {},
       loadDirectory: async () => makeDirectory(),
+      runtime: runtimeFixture(),
       assistantProvider: {
         model: 'test',
         start: () => ({
@@ -388,3 +398,189 @@ describe('API do assistente', () => {
     expect((await ask('demo')).status).toBe(429);
   });
 });
+
+const appOrigin = 'https://frontend.invalid';
+type CallOptions = Parameters<typeof get>[3];
+const callApi = (app: App, path: string, options: CallOptions = {}) =>
+  get(app, '/api/demo/' + path, 'application/json', options);
+const sessionCookie = (reply: Awaited<ReturnType<typeof get>>) =>
+  String(reply.headers['set-cookie']).split(';')[0]!;
+const hashCookie = (cookie: string) => createHash('sha256').update(cookie.slice('yg_demo='.length)).digest('hex');
+
+describe('duas instâncias HTTP com armazenamento compartilhado simulado', () => {
+  it('protege mutações, compartilha turnos e mantém alterações demo isoladas até expirar', async () => {
+    let now = Date.now();
+    const runtime = runtimeFixture(() => now);
+    const makeApp = () => createApp({
+      checkDatabase: async () => {}, runtime, loadDirectory: async () => makeDirectory(),
+      isProduction: true, origin: appOrigin,
+    });
+    const a = makeApp(), b = makeApp();
+    const payload = { method: 'POST', body: { role: 'colaborador' } };
+    for (const origin of [undefined, 'https://backend.invalid', 'null']) {
+      const rejected = await callApi(a, 'session', { ...payload, origin });
+      expect(rejected.status).toBe(403);
+      expect(rejected.headers['cache-control']).toBe('no-store');
+    }
+    const login = await callApi(a, 'session', { ...payload, origin: appOrigin });
+    expect(login.status).toBe(200);
+    expect(String(login.headers['set-cookie'])).toMatch(/HttpOnly; Secure; SameSite=Strict/i);
+    const cookie = sessionCookie(login);
+    const other = sessionCookie(await callApi(b, 'session', { ...payload, origin: appOrigin }));
+    expect(await runtime.demo(hashCookie(cookie))).toMatchObject({ role: 'colaborador' });
+    expect(await runtime.demo(cookie.slice('yg_demo='.length))).toBeUndefined();
+    expect((await callApi(b, 'me', { method: 'PATCH', origin: appOrigin, cookie, body: { bio: 'Marca isolada F04', progress: 2 } })).status).toBe(204);
+    expect((await callApi(a, 'directory', { cookie })).body).toContain('Marca isolada F04');
+    expect((await callApi(a, 'directory', { cookie: other })).body).not.toContain('Marca isolada F04');
+    const ask = (app: App, question: string, previousTurn?: string) => callApi(app, 'assistant', {
+      method: 'POST', origin: appOrigin, cookie, body: { question, context: {}, previousTurn, mode: 'demo' },
+    });
+    const initial = JSON.parse((await ask(a, 'Quem tem React?')).body);
+    expect(initial.evidence.length).toBeGreaterThan(0);
+    const question = 'Mostre no grafo a resposta anterior';
+    expect(JSON.parse((await ask(b, question, initial.turn)).body).evidence).toEqual(initial.evidence);
+    now += 16 * 60_000;
+    expect(JSON.parse((await ask(a, question, initial.turn)).body).evidence).toEqual([]);
+    expect((await callApi(b, 'session', { method: 'DELETE', origin: appOrigin, cookie })).status).toBe(204);
+    expect((await callApi(a, 'directory', { cookie })).status).toBe(401);
+    now += 4 * 60 * 60_000;
+    expect((await callApi(a, 'directory', { cookie: other })).status).toBe(401);
+  });
+
+  it('reserva e reconcilia cada uma das duas chamadas de um turno real simulado', async () => {
+    const runtime = runtimeFixture();
+    const reserve = vi.spyOn(runtime, 'reserveCall');
+    const settle = vi.spyOn(runtime, 'settleCall');
+    const transport = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({
+        choices: [{ message: { tool_calls: [{ function: {
+          name: 'findPeople', arguments: '{"name":"Mariana Alves","skill":"React"}',
+        } }] } }],
+        usage: { total_tokens: 900 },
+      }))
+      .mockResolvedValueOnce(Response.json({
+        choices: [{ message: { content: '{"ids":["person:tech-0"],"framing":"records"}' } }],
+        usage: { total_tokens: 400 },
+      }));
+    const app = createApp({
+      checkDatabase: async () => {}, runtime, loadDirectory: async () => makeDirectory(),
+      assistantProvider: groq('openai/gpt-oss-20b', 'test-only', transport),
+    });
+    const cookie = sessionCookie(await callApi(app, 'session', { method: 'POST', body: { role: 'colaborador' } }));
+    const answer = await callApi(app, 'assistant', {
+      method: 'POST', cookie, body: { question: 'Mariana Alves conhece React?', context: {} },
+    });
+    expect(answer.status).toBe(200);
+    expect(JSON.parse(answer.body)).toMatchObject({ mode: 'llm', status: 'answered' });
+    expect(reserve).toHaveBeenCalledTimes(2);
+    expect(settle.mock.calls.map(([, tokens]) => tokens)).toEqual([900, 400]);
+    expect(reserve.mock.invocationCallOrder[0]!).toBeLessThan(transport.mock.invocationCallOrder[0]!);
+    expect(settle.mock.invocationCallOrder[0]!).toBeLessThan(reserve.mock.invocationCallOrder[1]!);
+  });
+
+  it('bloqueia a Groq se a reserva falhar e permite consulta demo explícita', async () => {
+    const runtime = runtimeFixture();
+    runtime.reserveCall = vi.fn().mockRejectedValue(new Error('falha do armazenamento'));
+    const transport = vi.fn<typeof fetch>();
+    const app = createApp({
+      checkDatabase: async () => {}, runtime, loadDirectory: async () => makeDirectory(),
+      assistantProvider: groq('openai/gpt-oss-20b', 'test-only', transport),
+    });
+    const cookie = sessionCookie(await callApi(app, 'session', { method: 'POST', body: { role: 'colaborador' } }));
+    const ask = (mode: string) => callApi(app, 'assistant', {
+      method: 'POST', cookie, body: { question: 'Quem tem React?', context: {}, mode },
+    });
+    expect((await ask('auto')).status).toBe(503);
+    expect((await ask('demo')).status).toBe(200);
+    expect(transport).not.toHaveBeenCalled();
+  });
+});
+
+it.skipIf(!process.env.F04_TEST_DATABASE_URL)(
+  'coordena sessões, turnos, cotas, retomada e revogação em dois clientes PostgreSQL reais',
+  async () => {
+    const url = process.env.F04_TEST_DATABASE_URL!;
+    const db = connectDatabase(url);
+    const otherDb = connectDatabase(url);
+    const apps = [db, otherDb].map((client) => createApp({
+      checkDatabase: async () => {}, db: client, loadDirectory: () => loadDirectory(client),
+    }));
+    const [a, b] = apps as [App, App];
+    const storeA = postgresRuntime(db);
+    const storeB = postgresRuntime(otherDb);
+    const cookies: string[] = [];
+    const events: string[] = [];
+    let accountId: string | undefined;
+    try {
+      const login = { method: 'POST', body: { role: 'colaborador' } };
+      const first = await callApi(a, 'session', login);
+      expect(first.status).toBe(200);
+      const cookie = sessionCookie(first);
+      cookies.push(cookie);
+      const other = sessionCookie(await callApi(b, 'session', login));
+      cookies.push(other);
+      expect((await callApi(b, 'me', { method: 'PATCH', cookie, body: { bio: 'Marca F04 em PostgreSQL' } })).status).toBe(204);
+      expect((await callApi(a, 'directory', { cookie })).body).toContain('Marca F04 em PostgreSQL');
+      expect((await callApi(b, 'directory', { cookie: other })).body).not.toContain('Marca F04 em PostgreSQL');
+      const ask = (app: App, question: string, previousTurn?: string) => callApi(app, 'assistant', {
+        method: 'POST', cookie, body: { question, context: {}, previousTurn, mode: 'demo' },
+      });
+      const initial = JSON.parse((await ask(a, 'Quem tem React?')).body);
+      expect(initial.evidence.length).toBeGreaterThan(0);
+      expect(JSON.parse((await ask(b, 'Mostre no grafo a resposta anterior', initial.turn)).body).evidence).toEqual(initial.evidence);
+      const h = hashCookie(cookie), k = hashCookie(other);
+      await db.assistantTurn.update({ where: { sessionHash: h }, data: { expiresAt: new Date(0) } });
+      expect(JSON.parse((await ask(b, 'Mostre no grafo a resposta anterior', initial.turn)).body).evidence).toEqual([]);
+      const admissions = await Promise.allSettled([storeA.enterAssistant(h, undefined, false), storeB.enterAssistant(h, undefined, false)]);
+      const winner = admissions.find((result) => result.status === 'fulfilled');
+      expect(admissions.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+      expect(admissions.find((result) => result.status === 'rejected')).toMatchObject({ reason: expect.any(RuntimeLimit) });
+      if (winner?.status !== 'fulfilled') throw new Error('no lease');
+      const lease = winner.value.id;
+      const second = await storeB.enterAssistant(k, undefined, false);
+      const reserved = await Promise.allSettled([storeA.reserveCall(lease, 4000), storeB.reserveCall(second.id, 4000)]);
+      for (const record of reserved) if (record.status === 'fulfilled') events.push(record.value);
+      expect(events).toHaveLength(1);
+      await db.runtimeLease.update({ where: { id: lease }, data: { expiresAt: new Date(0) } });
+      const reopened = await storeA.enterAssistant(h, undefined, false);
+      await expect(storeA.reserveCall(reopened.id, 3000)).rejects.toBeInstanceOf(RuntimeLimit);
+      await storeB.settleCall(events[0]!, 100);
+      events.push(await storeA.reserveCall(reopened.id, 3000));
+      await storeB.providerCooldown(30);
+      await expect(storeA.reserveCall(second.id, 1)).rejects.toMatchObject({ provider: true });
+      await storeB.finishAssistant(second.id);
+      await db.demoSession.update({ where: { tokenHash: k }, data: { expiresAt: new Date(0) } });
+      expect((await callApi(a, 'directory', { cookie: other })).status).toBe(401);
+      expect((await callApi(b, 'session', { method: 'DELETE', cookie })).status).toBe(204);
+      expect((await callApi(a, 'directory', { cookie })).status).toBe(401);
+
+      const registered = await callApi(a, 'register', {
+        method: 'POST',
+        body: { name: 'Pessoa F04 Teste', email: randomUUID() + '@example.test', password: 'F04-senha-teste', confirmPassword: 'F04-senha-teste', departmentId: 'tech', role: 'Teste' },
+      });
+      expect(registered.status).toBe(200);
+      accountId = JSON.parse(registered.body).personId;
+      const personal = sessionCookie(registered);
+      expect(JSON.parse((await callApi(b, 'session', { cookie: personal })).body)).toMatchObject({ personId: accountId, persistent: true });
+      const observer = sessionCookie(await callApi(a, 'session', login));
+      cookies.push(observer);
+      expect((await callApi(b, 'directory', { cookie: observer })).body).not.toContain(accountId);
+      expect((await callApi(b, 'session', { method: 'DELETE', cookie: personal })).status).toBe(204);
+      expect((await callApi(a, 'directory', { cookie: personal })).status).toBe(401);
+    } finally {
+      try {
+        const hashes = cookies.map(hashCookie);
+        await db.$transaction([
+          db.runtimeLease.deleteMany({ where: { sessionHash: { in: hashes } } }),
+          db.assistantTurn.deleteMany({ where: { sessionHash: { in: hashes } } }),
+          db.demoSession.deleteMany({ where: { tokenHash: { in: hashes } } }),
+          db.runtimeEvent.deleteMany({ where: { OR: [{ id: { in: events } }, { scope: { in: hashes.map((h) => 'assistant:session:' + h) } }] } }),
+          db.runtimeControl.update({ where: { id: 1 }, data: { retryUntil: null } }),
+          ...(accountId ? [db.userAccount.deleteMany({ where: { personId: accountId } }), db.person.deleteMany({ where: { id: accountId } })] : []),
+        ]);
+      } finally {
+        await Promise.all([db.$disconnect(), otherDb.$disconnect()]);
+      }
+    }
+  }, 30_000,
+);

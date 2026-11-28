@@ -7,7 +7,7 @@ import {
   type Evidence,
   type Directory,
 } from '@yougraph/contracts';
-import { callSchema, ProviderError, selectionSchema, type LlmTurn, type Provider } from './provider.js';
+import { callSchema, ProviderError, selectionSchema, type LlmTurn, type Provider, type UsageMeter } from './provider.js';
 import {
   demoLookup,
   knowledge,
@@ -85,6 +85,7 @@ export async function answerQuery(
   provider: Provider | undefined,
   signal: AbortSignal,
   onProviderTurn?: (turn: LlmTurn) => void,
+  meter?: UsageMeter,
 ) {
   const { question } = query;
   let mode: AssistantResponse['mode'] = provider && query.mode !== 'demo' ? 'llm' : 'demo';
@@ -157,7 +158,7 @@ export async function answerQuery(
     evidence = call ? local.run(call.name, call.args) : demoLookup(data, owner, context, question);
     toolCalls = 1;
   } else {
-    const llm = provider.start(signal);
+    const llm = provider.start(signal, meter);
     onProviderTurn?.(llm);
     const input = JSON.stringify({
       question,

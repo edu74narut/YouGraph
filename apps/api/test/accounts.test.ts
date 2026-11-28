@@ -5,6 +5,7 @@ import { Duplex } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { PrismaClient } from '../src/generated/prisma/client.js';
 import { createApp } from '../src/app.js';
+import { runtimeFixture } from './runtime-fixture.js';
 import { makeDirectory } from '../prisma/directory.js';
 import { knowledge } from '../src/ai/retrieval.js';
 
@@ -49,7 +50,8 @@ function fixture() {
     async deleteMany({ where }: any) { for (const [key, m] of memberships) if (m.personId === where.personId) memberships.delete(key); },
   };
   const db = { person, userAccount, authSession, membership, async $transaction(input: any) { return typeof input === 'function' ? input(db) : Promise.all(input); } } as unknown as PrismaClient;
-  const app = () => createApp({ checkDatabase: async () => {}, db, loadDirectory: async () => {
+  const runtime = runtimeFixture(Date.now, (hash) => authSession.deleteMany({ where: { tokenHash: hash } }));
+  const app = () => createApp({ checkDatabase: async () => {}, db, runtime, loadDirectory: async () => {
     const data = makeDirectory();
     for (const p of people.values()) data.people.push(p);
     for (const m of memberships.values()) data.memberships.push(m);

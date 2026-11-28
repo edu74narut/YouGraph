@@ -1,3 +1,4 @@
+import { postgresRuntime, RuntimeLimit, type Runtime } from './runtime.js';
 import type { Provider } from './ai/provider.js';
 import { ZodError } from 'zod';
 import { join } from 'node:path';
@@ -17,6 +18,10 @@ interface AppOptions {
   webDist?: string;
   isProduction?: boolean;
   db?: PrismaClient;
+  runtime?: Runtime;
+  origin?: string;
+  vercel?: boolean;
+  instance?: ReturnType<typeof express>;
 }
 
 const live = livenessSchema.parse({ service: 'yougraph-api', status: 'ok' });
@@ -29,9 +34,9 @@ export function createApp({
   webDist,
   loadDirectory,
   isProduction = false,
-  db,
+  db, runtime, origin, vercel, instance,
 }: AppOptions) {
-  const app = express();
+  const app = instance ?? express();
   app.disable('x-powered-by');
   app.use(
     helmet({
@@ -69,8 +74,15 @@ export function createApp({
     }
   });
 
-  if (loadDirectory)
-    app.use('/api/demo', demoRouter(loadDirectory, isProduction, assistantProvider, db));
+  app.use('/api', (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+  if (loadDirectory) {
+    const state = runtime ?? (db && postgresRuntime(db));
+    if (!state) throw new Error('O diretório requer armazenamento de sessão.');
+    app.use('/api/demo', demoRouter(loadDirectory, isProduction, state, assistantProvider, db, origin, vercel));
+  }
 
   app.use('/api', (_request, response) => {
     response.status(404).json(notFound);
@@ -92,6 +104,11 @@ export function createApp({
   const handleError: ErrorRequestHandler = (error, request, response, next) => {
     if (response.headersSent) {
       next(error);
+      return;
+    }
+
+    if (error instanceof RuntimeLimit) {
+      response.set('Retry-After', String(error.retryAfter)).status(429).json({ error: 'rate_limit' });
       return;
     }
 

@@ -3,11 +3,13 @@ import type { Provider } from './ai/provider.js';
 import { verifyDemoAccount } from './demoAccounts.js';
 import { scrypt, randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
+import { isIP } from 'node:net';
 import { z } from 'zod';
 import { Router, json } from 'express';
 import { directorySchema, personaSchema, identities } from '@yougraph/contracts';
 import type { Directory, Persona } from '@yougraph/contracts';
 import type { PrismaClient } from './generated/prisma/client.js';
+import { RuntimeLimit, type Runtime, type DemoChanges } from './runtime.js';
 
 const derive = promisify(scrypt);
 const departments = ['tech', 'prod', 'rh', 'ops', 'mkt'] as const;
@@ -21,25 +23,33 @@ const registerInput = z.strictObject({
   role: z.string().trim().min(2).max(100),
 }).refine((input) => input.password === input.confirmPassword, { path: ['confirmPassword'] });
 const privateId = (token: string) => createHash('sha256').update(token).digest('hex');
-type DemoSession = {
-  kind: 'demo'; role: Persona; personId: string; expires: number;
-  bio?: string; goal?: string; progress: number; skills?: string[]; contributions: Map<string, string>;
-};
-type RegisteredSession = { kind: 'registered'; role: 'colaborador'; personId: string; email: string };
+type DemoSession = { kind: 'demo'; role: Persona; personId: string; changes: DemoChanges };
+type RegisteredSession = { kind: 'registered'; role: 'colaborador'; personId: string };
 type Session = DemoSession | RegisteredSession;
 
-export function demoRouter(load: () => Promise<Directory>, secure: boolean, provider?: Provider, db?: PrismaClient) {
-  const ask = assistantHttp(provider);
+export function demoRouter(
+  load: () => Promise<Directory>, secure: boolean, runtime: Runtime,
+  provider?: Provider, db?: PrismaClient, origin?: string, vercel = false,
+) {
+  const ask = assistantHttp(runtime, provider);
   const router = Router();
-  const demos = new Map<string, DemoSession>();
   const options = { httpOnly: true, secure, sameSite: 'strict' as const, path: '/api/demo' };
-  const cookie = (token: string, maxAge: number) => ({ ...options, maxAge });
-  router.use(json({ limit: '8kb' }));
+  const cookie = (expires: Date) => ({ ...options, expires });
   router.use((req, res, next) => {
-    res.set('Cache-Control', 'no-store');
-    if (req.method !== 'GET' && req.headers['sec-fetch-site'] === 'cross-site') { res.sendStatus(403); return; }
+    if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) { next(); return; }
+    const requestOrigin = req.get('origin');
+    const allowed = origin ? requestOrigin === origin : !secure && (
+      !requestOrigin || /^http:\/\/(?:localhost|127\.0\.0\.1):(?:3000|5173)$/.test(requestOrigin)
+    );
+    if (req.get('sec-fetch-site') === 'cross-site' || !allowed) { res.sendStatus(403); return; }
     next();
   });
+  router.use(json({ limit: '8kb' }));
+  function clientKey(req: import('express').Request) {
+    // Trust only the platform's header when running on Vercel, never a client-supplied X-Forwarded-For.
+    const forwarded = vercel ? req.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() : undefined;
+    return privateId((forwarded && isIP(forwarded) ? forwarded : req.socket.remoteAddress) ?? 'unknown');
+  }
   let pendingChecks = 0;
   const loginInput = z.union([
     z.strictObject({ role: personaSchema }),
@@ -53,10 +63,14 @@ export function demoRouter(load: () => Promise<Directory>, secure: boolean, prov
     const email = input.email.toLowerCase();
     if (reservedDemoEmails.has(email)) { res.status(409).json({ error: 'email_in_use' }); return; }
     try {
+      await runtime.admitAuth('register', clientKey(req), privateId(email));
+      await runtime.clean();
       const exists = await db.userAccount.findUnique({ where: { email }, select: { id: true } });
       if (exists) { res.status(409).json({ error: 'email_in_use' }); return; }
       const salt = randomBytes(16).toString('hex');
-      const hash = (await derive(input.password, salt, 64)) as Buffer;
+      if (pendingChecks >= 4) throw new RuntimeLimit(1);
+      pendingChecks++;
+      const hash = await derive(input.password, salt, 64).finally(() => { pendingChecks--; }) as Buffer;
       const passwordHash = `${salt}:${hash.toString('hex')}`;
       const personId = `user-${randomUUID()}`;
       const accountId = randomUUID();
@@ -71,7 +85,7 @@ export function demoRouter(load: () => Promise<Directory>, secure: boolean, prov
         await tx.userAccount.create({ data: { id: accountId, email, passwordHash, personId } });
         await tx.authSession.create({ data: { tokenHash: privateId(token), accountId, expiresAt } });
       });
-      res.cookie('yg_demo', token, cookie(token, expiresAt.getTime() - Date.now())).json({ role: 'colaborador', personId, persistent: true });
+      res.cookie('yg_demo', token, cookie(expiresAt)).json({ role: 'colaborador', personId, persistent: true });
     } catch (error) {
       if ((error as { code?: string }).code === 'P2002') { res.status(409).json({ error: 'email_in_use' }); return; }
       next(error);
@@ -81,9 +95,13 @@ export function demoRouter(load: () => Promise<Directory>, secure: boolean, prov
     const input = loginInput.safeParse(req.body);
     if (!input.success) { res.sendStatus(400); return; }
     let role: Persona | null = null, personId: string | undefined, registered: { id: string; email: string; personId: string } | null = null;
-    if ('role' in input.data) role = input.data.role;
-    else {
-      if (pendingChecks >= 4) { res.set('Retry-After', '1').sendStatus(429); return; }
+    await runtime.clean();
+    if ('role' in input.data) {
+      await runtime.admitAuth('demo', clientKey(req));
+      role = input.data.role;
+    } else {
+      await runtime.admitAuth('login', clientKey(req), privateId(input.data.email.trim().toLowerCase()));
+      if (pendingChecks >= 4) throw new RuntimeLimit(1);
       pendingChecks++;
       try {
         if (db) {
@@ -104,52 +122,54 @@ export function demoRouter(load: () => Promise<Directory>, secure: boolean, prov
     if (registered && db) {
       const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
       await db.authSession.create({ data: { tokenHash: privateId(token), accountId: registered.id, expiresAt } });
-      res.cookie('yg_demo', token, cookie(token, expiresAt.getTime() - Date.now())).json({ role, personId, persistent: true });
+      res.cookie('yg_demo', token, cookie(expiresAt)).json({ role, personId, persistent: true });
       return;
     }
-    const now = Date.now();
-    for (const [key, session] of demos) if (session.expires <= now) demos.delete(key);
-    if (demos.size >= 4000) { res.sendStatus(429); return; }
+    if ('email' in input.data) await runtime.admitAuth('demo', clientKey(req));
     personId = identities[role].personId;
-    demos.set(token, { kind: 'demo', role, personId, expires: now + 4 * 60 * 60 * 1000, progress: 0, contributions: new Map() });
-    res.cookie('yg_demo', token, cookie(token, 4 * 60 * 60 * 1000)).json({ role, personId, persistent: false });
+    const expiresAt = await runtime.createDemo(privateId(token), role);
+    res.cookie('yg_demo', token, cookie(expiresAt)).json({ role, personId, persistent: false });
   });
   router.use(async (req, res, next) => {
-    const token = /(?:^|;\s*)yg_demo=([a-f0-9]{48,64})(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
-    const demo = token && demos.get(token);
-    if (demo && demo.expires > Date.now()) {
-      res.locals.session = demo; res.locals.role = demo.role; res.locals.personId = demo.personId; res.locals.key = token; next(); return;
-    }
-    if (token && db) {
-      try {
-        const row = await db.authSession.findUnique({ where: { tokenHash: privateId(token) }, include: { account: { select: { email: true, personId: true } } } });
+    const token = /(?:^|;\s*)yg_demo=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie ?? '')?.[1];
+    if (token) {
+      const tokenHash = privateId(token);
+      const demo = await runtime.demo(tokenHash);
+      if (demo) {
+        const personId = identities[demo.role].personId;
+        const session: DemoSession = { kind: 'demo', role: demo.role, personId, changes: demo.changes };
+        Object.assign(res.locals, { session, role: demo.role, personId, tokenHash });
+        next();
+        return;
+      }
+      if (db) {
+        const row = await db.authSession.findUnique({
+          where: { tokenHash }, include: { account: { select: { personId: true } } },
+        });
         if (row && row.expiresAt > new Date()) {
-          const session: RegisteredSession = { kind: 'registered', role: 'colaborador', personId: row.account.personId, email: row.account.email };
-          res.locals.session = session; res.locals.role = session.role; res.locals.personId = session.personId; res.locals.persistent = true; res.locals.key = token; next(); return;
+          const session: RegisteredSession = { kind: 'registered', role: 'colaborador', personId: row.account.personId };
+          Object.assign(res.locals, { session, role: session.role, personId: session.personId, persistent: true, tokenHash });
+          next();
+          return;
         }
-        if (row) await db.authSession.delete({ where: { tokenHash: privateId(token) } });
-      } catch (error) { next(error); return; }
+      }
     }
     if (req.method === 'GET' && req.path === '/session') { res.json({ role: null, personId: null }); return; }
     res.sendStatus(401);
   });
   router.get('/session', (_req, res) => res.json({ role: res.locals.role, personId: res.locals.personId, persistent: res.locals.persistent === true }));
-  router.delete('/session', async (_req, res, next) => {
-    const token = String(res.locals.key);
-    try {
-      if (demos.has(token)) demos.delete(token);
-      else if (db) await db.authSession.deleteMany({ where: { tokenHash: privateId(token) } });
-      res.clearCookie('yg_demo', options).sendStatus(204);
-    } catch (error) { next(error); }
+  router.delete('/session', async (_req, res) => {
+    await runtime.revoke(res.locals.tokenHash, res.locals.session.kind === 'demo');
+    res.clearCookie('yg_demo', options).sendStatus(204);
   });
   async function visibleDirectory(session: Session) {
     const data = directorySchema.parse(await load());
     if (session.kind === 'demo') {
       const person = data.people.find((p) => p.id === session.personId);
-      if (person && session.bio !== undefined) person.bio = session.bio;
-      if (person && session.goal !== undefined) person.goal = session.goal;
-      if (person && session.skills) person.skills = session.skills;
-      for (const [projectId, contribution] of session.contributions) {
+      if (person && session.changes.bio !== undefined) person.bio = session.changes.bio;
+      if (person && session.changes.goal !== undefined) person.goal = session.changes.goal;
+      if (person && session.changes.skills) person.skills = session.changes.skills;
+      for (const [projectId, contribution] of Object.entries(session.changes.contributions ?? {})) {
         const row = data.memberships.find((m) => m.projectId === projectId && m.personId === session.personId);
         if (row) row.contribution = contribution; else data.memberships.push({ personId: session.personId, projectId, contribution });
       }
@@ -157,6 +177,7 @@ export function demoRouter(load: () => Promise<Directory>, secure: boolean, prov
     if (db) {
       const hidden = await db.person.findMany({ where: { isShared: false, id: { not: session.personId } }, select: { id: true } });
       const ids = new Set(hidden.map((p) => p.id));
+      for (const p of data.people) if (p.isShared === false && p.id !== session.personId) ids.add(p.id);
       data.people = data.people.filter((p) => !ids.has(p.id));
       data.memberships = data.memberships.filter((m) => !ids.has(m.personId));
     }
@@ -167,7 +188,7 @@ export function demoRouter(load: () => Promise<Directory>, secure: boolean, prov
   router.post('/assistant', async (req, res) => {
     const session = res.locals.session as Session;
     await ask(
-      req, res, privateId(String(res.locals.key)),
+      req, res, res.locals.tokenHash,
       session.kind === 'registered' ? 'account:' + session.personId : undefined,
       session.personId, () => visibleDirectory(session),
     );
@@ -175,7 +196,7 @@ export function demoRouter(load: () => Promise<Directory>, secure: boolean, prov
   router.get('/progress', async (_req, res, next) => {
     try {
       const session = res.locals.session as Session;
-      const progress = session.kind === 'demo' ? session.progress : db ? (await db.person.findUnique({ where: { id: session.personId }, select: { developmentProgress: true } }))?.developmentProgress ?? 0 : 0;
+      const progress = session.kind === 'demo' ? (session.changes.progress ?? 0) : db ? (await db.person.findUnique({ where: { id: session.personId }, select: { developmentProgress: true } }))?.developmentProgress ?? 0 : 0;
       res.json({ progress });
     } catch (e) { next(e); }
   });
@@ -192,19 +213,24 @@ export function demoRouter(load: () => Promise<Directory>, secure: boolean, prov
     const session = res.locals.session as Session;
     try {
       if (db && update.data.skills) {
-        const data = await load();
+        const data = await visibleDirectory(session);
         const allowed = new Set(data.people.flatMap((p) => p.skills).concat(data.projects.flatMap((p) => p.technologies)).map((s) => s.toLocaleLowerCase('pt-BR')));
         if (update.data.skills.some((skill) => !allowed.has(skill.toLocaleLowerCase('pt-BR')))) { res.status(400).json({ error: 'unknown_skill' }); return; }
       }
       if (db && update.data.mentorSkills) {
-        const data = await load();
+        const data = await visibleDirectory(session);
         const allowed = new Set(data.people.flatMap((p) => p.skills).concat(data.projects.flatMap((p) => p.technologies)).map((s) => s.toLocaleLowerCase('pt-BR')));
         if (update.data.mentorSkills.some((skill) => !allowed.has(skill.toLocaleLowerCase('pt-BR')))) { res.status(400).json({ error: 'unknown_skill' }); return; }
       }
       if (session.kind === 'demo') {
-        const { progress = session.progress, ...fields } = update.data;
+        const { progress, ...fields } = update.data;
         if (fields.isShared !== undefined || fields.role !== undefined || fields.certificate !== undefined || fields.trajectory !== undefined || fields.mentorSkills !== undefined || fields.softSkill !== undefined) { res.sendStatus(403); return; }
-        Object.assign(session, { ...fields, progress });
+        if (!await runtime.editDemo(res.locals.tokenHash, {
+          ...(fields.bio !== undefined ? { bio: fields.bio } : {}),
+          ...(fields.goal !== undefined ? { goal: fields.goal } : {}),
+          ...(fields.skills !== undefined ? { skills: fields.skills } : {}),
+          ...(progress !== undefined ? { progress } : {}),
+        })) { res.sendStatus(401); return; }
       } else if (db) {
         const { progress, isShared, ...fields } = update.data;
         await db.person.update({ where: { id: session.personId }, data: { ...fields, ...(progress === undefined ? {} : { developmentProgress: progress }), ...(isShared === undefined ? {} : { isShared }), ...(fields.mentorSkills === undefined ? {} : { mentor: fields.mentorSkills.length > 0 }) } });
@@ -219,7 +245,11 @@ export function demoRouter(load: () => Promise<Directory>, secure: boolean, prov
     try {
       const data = await load();
       if (!data.projects.some((p) => p.id === item.data.projectId)) { res.sendStatus(404); return; }
-      if (session.kind === 'demo') session.contributions.set(item.data.projectId, item.data.contribution);
+      if (session.kind === 'demo') {
+        if (!await runtime.editDemo(res.locals.tokenHash, {
+          contributions: { [item.data.projectId]: item.data.contribution },
+        })) { res.sendStatus(401); return; }
+      }
       else if (db) await db.membership.upsert({ where: { personId_projectId: { personId: session.personId, projectId: item.data.projectId } }, create: { personId: session.personId, projectId: item.data.projectId, contribution: item.data.contribution }, update: { contribution: item.data.contribution } });
       else { res.sendStatus(503); return; }
       res.sendStatus(204);

@@ -79,3 +79,46 @@ model Membership {
   @@id([personId, projectId])
   @@index([projectId])
 }
+
+model DemoSession {
+  tokenHash String @id
+  role String
+  expiresAt DateTime
+  changes Json @default("{}")
+
+  @@index([expiresAt])
+}
+
+model AssistantTurn {
+  sessionHash String @id
+  expiresAt DateTime
+  turn Json
+
+  @@index([expiresAt])
+}
+
+model RuntimeLease {
+  id String @id
+  sessionHash String @unique
+  accountKey String? @unique
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model RuntimeEvent {
+  id String @id
+  scope String
+  at DateTime
+  expiresAt DateTime
+  tokens Int @default(0)
+
+  @@index([scope, at])
+  @@index([expiresAt])
+}
+
+model RuntimeControl {
+  id Int @id
+  retryUntil DateTime?
+  cleanupAt DateTime?
+}
