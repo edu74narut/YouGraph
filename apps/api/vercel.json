@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
+  "fluid": true,
+  "installCommand": "npx --yes pnpm@12.23.0 install --frozen-lockfile",
+  "buildCommand": "npx --yes pnpm@12.23.0 --filter '@yougraph/api...' build",
+  "functions": {
+    "app.js": { "maxDuration": 30, "supportsCancellation": true }
+  }
+}

@@ -9,7 +9,7 @@ export default defineConfig({
   webServer: {
     command: 'pnpm start',
     cwd: fileURLToPath(new URL('../../', import.meta.url)),
-    env: { HOST: '127.0.0.1', PORT: '4173', NODE_ENV: 'production' },
+    env: { HOST: '127.0.0.1', PORT: '4173', NODE_ENV: 'production', APP_ORIGIN: baseURL },
     url: `${baseURL}/api/health/live`,
     reuseExistingServer: false,
     timeout: 30_000,

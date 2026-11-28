@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 
 const real = process.argv.includes('--real');
 const port = Number(process.env.PORT ?? 3000);
-const base = 'http://127.0.0.1:' + port + '/api/demo/';
+const origin = new URL(process.env.AI_SMOKE_URL ?? 'http://127.0.0.1:' + port).origin;
+const base = origin + '/api/demo/';
 const checkout = 'Quem possui experiência com React e participou de projetos de checkout?';
 
 async function probe() {
@@ -34,7 +35,8 @@ async function probe() {
 async function session(checks) {
   const login = await fetch(base + 'session', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    redirect: 'error',
+    headers: { 'Content-Type': 'application/json', Origin: origin },
     body: JSON.stringify({ role: 'colaborador' }),
     signal: AbortSignal.timeout(12000),
   });
@@ -42,11 +44,11 @@ async function session(checks) {
   const cookie = login.headers.getSetCookie()[0]?.split(';')[0];
   assert.ok(cookie);
   try {
-    const status = await fetch(base + 'assistant', { headers: { cookie }, signal: AbortSignal.timeout(12000) });
+    const status = await fetch(base + 'assistant', { redirect: 'error', headers: { cookie }, signal: AbortSignal.timeout(12000) });
     assert.ok(status.ok);
     if (real)
       assert.equal((await status.json()).mode, 'llm', 'Configure AI_ENABLED e AI_API_KEY no backend.');
-    const response = await fetch(base + 'directory', { headers: { cookie }, signal: AbortSignal.timeout(12000) });
+    const response = await fetch(base + 'directory', { redirect: 'error', headers: { cookie }, signal: AbortSignal.timeout(12000) });
     assert.ok(response.ok, 'Diretório PostgreSQL indisponível.');
     const directory = await response.json();
     const people = new Map(directory.people.map((p) => [p.id, p]));
@@ -64,7 +66,8 @@ async function session(checks) {
       const start = performance.now();
       const reply = await fetch(base + 'assistant', {
         method: 'POST',
-        headers: { cookie, 'Content-Type': 'application/json' },
+        redirect: 'error',
+        headers: { cookie, 'Content-Type': 'application/json', Origin: origin },
         body: JSON.stringify({
           question: typeof question === 'function' ? question(people) : question, context, previousTurn: followUp ? previous?.turn : undefined, mode: real ? 'auto' : 'demo',
         }),
@@ -85,7 +88,7 @@ async function session(checks) {
       previous = data;
     }
   } finally {
-    await fetch(base + 'session', { method: 'DELETE', headers: { cookie }, signal: AbortSignal.timeout(5000) })
+    await fetch(base + 'session', { method: 'DELETE', redirect: 'error', headers: { cookie, Origin: origin }, signal: AbortSignal.timeout(5000) })
       .catch(() => {});
   }
 }

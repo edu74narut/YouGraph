@@ -4,7 +4,7 @@ Universo de conhecimento corporativo para o Desafio de Inovação YouShop 2027. 
 
 ## Executar localmente
 
-Requer Node 22.12+ ou 24 LTS, pnpm 12.23.0 e Docker Compose. Para instalar o gerenciador, use `npm install --global pnpm@12.23.0`.
+Requer Node 22.12+, pnpm 12.23.0 e Docker Compose. Para instalar o gerenciador, use `npm install --global pnpm@12.23.0`.
 
 ```sh
 test -e .env || cp .env.example .env
@@ -23,7 +23,7 @@ O [relatório do F01](docs/f01.md) reúne os arquivos, verificações e pendênc
 
 Escolha uma identidade, clique em **Explorar universo** e entre em Tecnologia. A opção **Lista** também permite selecionar departamentos ou pessoas pelo teclado. Busque Mariana Alves, abra o perfil e consulte um dos projetos. No assistente, experimente “Quem tem React e participou do checkout?”. A opção RH habilita a visão organizacional.
 
-O catálogo vem do PostgreSQL. As alterações demonstrativas de perfil, progresso e contribuições são privadas para a sessão e expiram em quatro horas ou na reinicialização do processo. O modo demonstrativo do assistente usa recuperação determinística sobre o diretório autorizado.
+O catálogo vem do PostgreSQL. As alterações demonstrativas de perfil, progresso e contribuições são privadas para a sessão e expiram em quatro horas ou no logout. O modo demonstrativo do assistente usa recuperação determinística sobre o diretório autorizado.
 
 ### Contas demonstrativas e cadastro
 
@@ -35,7 +35,7 @@ Pelo link **Sua conta não está aqui? Entre com outra conta.**, use uma das ide
 | Liderança | `lucas.lima@yougraph.example` |
 | RH | `mariana.lima@yougraph.example` |
 
-Além das três identidades demonstrativas, o formulário permite entrar com e-mail e senha ou criar uma conta de colaborador. Contas próprias e perfis são persistidos no PostgreSQL; perfis começam privados e ficam visíveis ao titular. O compartilhamento permite que outras pessoas autorizadas os encontrem. Sessões próprias duram 30 dias e podem ser revogadas no logout. As mudanças feitas pelas identidades demonstrativas continuam temporárias e isoladas por sessão.
+Além das três identidades demonstrativas, o formulário permite entrar com e-mail e senha ou criar uma conta de colaborador. Contas próprias e perfis são persistidos no PostgreSQL; perfis começam privados e ficam visíveis ao titular. O compartilhamento permite que outras pessoas autorizadas os encontrem. Sessões próprias duram 30 dias e podem ser revogadas no logout. As mudanças feitas pelas identidades demonstrativas continuam temporárias e isoladas por sessão no PostgreSQL.
 
 Se o diretório falhar durante uma reinicialização, use **Tentar novamente** depois que a API voltar. A migration de persistência precisa estar aplicada antes de usar cadastro e sessões persistentes.
 

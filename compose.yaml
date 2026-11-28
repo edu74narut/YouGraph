@@ -21,6 +21,7 @@ services:
       context: .
       target: runtime
     environment:
+      APP_ORIGIN: http://127.0.0.1:3000
       DATABASE_URL: postgresql://yougraph:yougraph_local@db:5432/yougraph
     ports:
       - "127.0.0.1:3000:3000"

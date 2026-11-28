@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "outputDirectory": "dist",
+  "installCommand": "npx --yes pnpm@12.23.0 install --frozen-lockfile",
+  "buildCommand": "npx --yes pnpm@12.23.0 --filter '@yougraph/web...' build",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://replace-backend-host.invalid/api/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/api/:path*",
+      "headers": [{ "key": "x-vercel-enable-rewrite-caching", "value": "0" }]
+    }
+  ]
+}

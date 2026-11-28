@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": { "node": "22.x" },
   "scripts": {
     "dev": "pnpm db:generate && node --env-file-if-exists=../../.env --import tsx --watch src/server.ts",
     "build": "pnpm db:generate && tsc -p tsconfig.build.json",

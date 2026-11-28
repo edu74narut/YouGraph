@@ -5,7 +5,7 @@ O assistente opera sobre o diretório autorizado da sessão. A implementação e
 ## Recuperação e contexto
 
 1. `POST /api/demo/assistant` usa a sessão verificada pelo Express e lê uma projeção atualizada do catálogo Prisma/PostgreSQL. A sessão acrescenta somente suas próprias alterações demonstrativas.
-2. A API valida o contexto da tela e confirma departamento, pessoa e projeto no diretório. O filtro é uma dica de navegação. O cliente pode fornecer o UUID do último turno da própria sessão. O servidor indexa os turnos pelo hash da sessão validada, com validade de 15 minutos e capacidade para 4.000 turnos. Referências à conversa anterior reexecutam a busca e verificam a visibilidade atual. A área atual resolve “aqui”, a pessoa ou projeto atual resolve referências da tela e o último turno ajuda a resolver “essa pessoa” e “essa competência”.
+2. A API valida o contexto da tela e confirma departamento, pessoa e projeto no diretório. O filtro é uma dica de navegação. O cliente pode fornecer o UUID do último turno da própria sessão. O servidor guarda no PostgreSQL somente o último turno por hash da sessão validada, com validade de 15 minutos. Referências à conversa anterior reexecutam a busca e verificam a visibilidade atual. A área atual resolve “aqui”, a pessoa ou projeto atual resolve referências da tela e o último turno ajuda a resolver “essa pessoa” e “essa competência”.
 3. No modo real, Groq seleciona uma ferramenta local por function calling. A aplicação aceita uma chamada por turno e aplica um schema Zod específico para os argumentos. As ferramentas operam sobre índices e relações profissionais explícitas. Nenhuma consulta arbitrária é enviada ao PostgreSQL.
 4. A segunda chamada recebe a pergunta e até oito citações com rótulos limitados, tipos, competências, áreas e contagem de vínculos. Textos de contribuição, certificação, trajetória, objetivos e dados de perfis privados do titular são tratados localmente. O modelo recebe apenas o contexto autorizado e minimizado. A pergunta digitada pelo usuário segue para o provedor quando a consulta requer Groq. A saída estruturada escolhe as citações e um enquadramento. O backend rejeita IDs fora do resultado autorizado e gera o texto de abertura, as evidências de cada afirmação e os comandos visuais. As listas de pessoas e projetos vêm exclusivamente das relações verificadas.
 5. No modo demo, regras determinísticas escolhem as mesmas ferramentas. A interface identifica os dois modos. Em indisponibilidade, o usuário pode solicitar explicitamente uma nova consulta demo. O turno que só reabre evidências anteriores reutiliza a recuperação original.
@@ -31,10 +31,10 @@ O DTO exclui contas, e-mails de login, sessões, PDI privado e avaliações. A r
 | Provedor | Até dois pedidos e uma ferramenta por turno, 650 tokens de saída por pedido |
 | Prazo | 15 s para o assistente, 17 s para o cliente com cancelamento |
 | Sessão | Cinco consultas por minuto e uma em execução, também por conta persistente |
-| Processo | Três consultas simultâneas, oito consultas reais/min e 80 reais/24 h |
-| Tokens reportados | Novos turnos reais param ao atingir 6.500 tokens observados/min ou 180.000 em 24 h. Turnos em andamento podem ultrapassar o limiar. |
+| Global | Três consultas simultâneas, 16 chamadas ao provedor/min e 160 em 24 h |
+| Tokens reportados | Reserva de 6.500 tokens/min e 180.000 em 24 h, reconciliada com o uso reportado pela Groq. Sem medição confiável, a reserva continua contando. |
 
-Cotas e último turno são locais ao processo. O processo respeita o Retry-After da Groq após 429 (60 s se ausente), mantém o modo demo acessível dentro dos limites locais e não repete requisições automaticamente. Reiniciar o servidor reinicia seu contador. Para publicação, configure a franquia no provedor e use um único processo ou uma cota coordenada entre réplicas. Os logs do assistente contêm duração, provedor, modelo, contagem de ferramentas, requisições ao modelo, tokens de entrada e saída quando reportados, situação, etapa e status HTTP do provedor em falhas. A resposta diferencia autenticação, configuração, cota, tokens, validação, timeout, indisponibilidade e falhas de acesso ao diretório. Perguntas, credenciais, evidências e payloads do provedor ficam fora dos logs. Observe a política do [ADR do provedor](../adr/0003-provedor-assistente.md).
+Cotas, concorrência e último turno são compartilhados pelo PostgreSQL entre instâncias. O processo respeita o Retry-After da Groq após 429 (60 s se ausente), mantém o modo demo acessível dentro dos limites compartilhados e não repete requisições automaticamente. Reiniciar o servidor não reinicia a cota. Para publicação, confirme a franquia efetiva da organização no provedor. Os logs do assistente contêm duração, provedor, modelo, contagem de ferramentas, requisições ao modelo, tokens de entrada e saída quando reportados, situação, etapa e status HTTP do provedor em falhas. A resposta diferencia autenticação, configuração, cota, tokens, validação, timeout, indisponibilidade e falhas de acesso ao diretório. Perguntas, credenciais, evidências e payloads do provedor ficam fora dos logs. Observe a política do [ADR do provedor](../adr/0003-provedor-assistente.md).
 
 ## Execução e avaliações
 
@@ -63,7 +63,7 @@ O smoke compara evidências e vínculos com o diretório entregue pelo backend e
 
 O teste nativo usa uma base de **teste** migrada e semeada. Execute `AI_TEST_DATABASE_URL=<url-do-banco-de-teste> pnpm test`. Ele cria e limpa um projeto e uma participação transitórios.
 
-Para preparar a hospedagem, configure `AI_*` e `DATABASE_URL` como segredos do runtime e verifique saída HTTPS para Groq, PostgreSQL migrado, readiness e as cotas da organização Groq. Use um processo ou coordene as cotas entre réplicas antes de ativar o modo real.
+Para preparar a hospedagem, configure `AI_*` e `DATABASE_URL` como segredos do runtime e verifique saída HTTPS para Groq, PostgreSQL migrado, readiness e as cotas da organização Groq. O PostgreSQL coordena as cotas entre as réplicas. Consulte o [guia de publicação](../deploy.md).
 
 ### Aprovação da F03
 
