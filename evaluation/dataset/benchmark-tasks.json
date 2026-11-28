@@ -1,0 +1,412 @@
+[
+  {
+    "family": "B01",
+    "title": "Uma competência",
+    "difficulty": "baixa",
+    "variants": [
+      {
+        "id": "B011",
+        "question": "Cite duas pessoas com React.",
+        "expectedIds": [
+          "tech-0",
+          "tech-10",
+          "tech-13",
+          "tech-16",
+          "tech-19",
+          "tech-22"
+        ],
+        "minimum": 2,
+        "criterion": "IDs de pessoas com a competência. Dê 2 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B012",
+        "question": "Cite duas pessoas com SEO.",
+        "expectedIds": [
+          "mkt-0",
+          "mkt-10",
+          "mkt-13",
+          "mkt-16",
+          "mkt-19",
+          "mkt-22"
+        ],
+        "minimum": 2,
+        "criterion": "IDs de pessoas com a competência. Dê 2 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B013",
+        "question": "Cite duas pessoas com Figma.",
+        "expectedIds": [
+          "prod-1",
+          "prod-11",
+          "prod-14",
+          "prod-17",
+          "prod-20",
+          "prod-23"
+        ],
+        "minimum": 2,
+        "criterion": "IDs de pessoas com a competência. Dê 2 resultados diferentes e nenhuma alternativa incorreta."
+      }
+    ]
+  },
+  {
+    "family": "B02",
+    "title": "Competência e projeto",
+    "difficulty": "alta",
+    "variants": [
+      {
+        "id": "B021",
+        "question": "Cite uma pessoa com React que participou de Checkout integrado · Piloto.",
+        "expectedIds": [
+          "tech-0",
+          "tech-10",
+          "tech-22"
+        ],
+        "minimum": 1,
+        "criterion": "Participante com a competência no perfil. Dê 1 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B022",
+        "question": "Cite uma pessoa com SEO que participou de Ateliê de descoberta · Piloto.",
+        "expectedIds": [
+          "mkt-0",
+          "mkt-19"
+        ],
+        "minimum": 1,
+        "criterion": "Participante com a competência no perfil. Dê 1 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B023",
+        "question": "Cite uma pessoa com Logística que participou de Rede de distribuição · Piloto.",
+        "expectedIds": [
+          "ops-0",
+          "ops-13",
+          "ops-22"
+        ],
+        "minimum": 1,
+        "criterion": "Participante com a competência no perfil. Dê 1 resultados diferentes e nenhuma alternativa incorreta."
+      }
+    ]
+  },
+  {
+    "family": "B03",
+    "title": "Experiências semelhantes",
+    "difficulty": "média",
+    "variants": [
+      {
+        "id": "B031",
+        "question": "Cite duas pessoas que compartilham ambas as competências React e Arquitetura.",
+        "expectedIds": [
+          "tech-0",
+          "tech-13",
+          "tech-16",
+          "tech-19",
+          "tech-22"
+        ],
+        "minimum": 2,
+        "criterion": "Pessoas com as duas competências registradas. Dê 2 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B032",
+        "question": "Cite duas pessoas que compartilham ambas as competências SEO e Campanhas.",
+        "expectedIds": [
+          "mkt-0",
+          "mkt-13",
+          "mkt-16",
+          "mkt-19",
+          "mkt-22"
+        ],
+        "minimum": 2,
+        "criterion": "Pessoas com as duas competências registradas. Dê 2 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B033",
+        "question": "Cite duas pessoas que compartilham ambas as competências Figma e Design system.",
+        "expectedIds": [
+          "prod-1",
+          "prod-14",
+          "prod-17",
+          "prod-20",
+          "prod-23"
+        ],
+        "minimum": 2,
+        "criterion": "Pessoas com as duas competências registradas. Dê 2 resultados diferentes e nenhuma alternativa incorreta."
+      }
+    ]
+  },
+  {
+    "family": "B04",
+    "title": "Mentoria voluntária",
+    "difficulty": "média",
+    "variants": [
+      {
+        "id": "B041",
+        "question": "Cite uma pessoa que oferece mentoria em Arquitetura.",
+        "expectedIds": [
+          "tech-3"
+        ],
+        "minimum": 1,
+        "criterion": "Perfil com oferta voluntária explícita. Dê 1 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B042",
+        "question": "Cite uma pessoa que oferece mentoria em Onboarding.",
+        "expectedIds": [
+          "rh-0"
+        ],
+        "minimum": 1,
+        "criterion": "Perfil com oferta voluntária explícita. Dê 1 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B043",
+        "question": "Cite uma pessoa que oferece mentoria em SEO.",
+        "expectedIds": [
+          "mkt-0"
+        ],
+        "minimum": 1,
+        "criterion": "Perfil com oferta voluntária explícita. Dê 1 resultados diferentes e nenhuma alternativa incorreta."
+      }
+    ]
+  },
+  {
+    "family": "B05",
+    "title": "Conexão interdepartamental",
+    "difficulty": "alta",
+    "variants": [
+      {
+        "id": "B051",
+        "question": "Cite dois projetos com participantes de Tecnologia e Produto.",
+        "expectedIds": [
+          "projeto-0",
+          "projeto-10",
+          "projeto-11",
+          "projeto-13",
+          "projeto-14",
+          "projeto-15",
+          "projeto-17",
+          "projeto-19",
+          "projeto-2",
+          "projeto-20",
+          "projeto-23",
+          "projeto-24",
+          "projeto-25",
+          "projeto-26",
+          "projeto-28",
+          "projeto-29",
+          "projeto-30",
+          "projeto-32",
+          "projeto-34",
+          "projeto-35",
+          "projeto-38",
+          "projeto-39",
+          "projeto-4",
+          "projeto-5",
+          "projeto-8",
+          "projeto-9"
+        ],
+        "minimum": 2,
+        "criterion": "Projetos com coocorrência de ambos os departamentos. Dê 2 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B052",
+        "question": "Cite dois projetos com participantes de RH e Marketing.",
+        "expectedIds": [
+          "projeto-1",
+          "projeto-11",
+          "projeto-12",
+          "projeto-14",
+          "projeto-16",
+          "projeto-17",
+          "projeto-19",
+          "projeto-2",
+          "projeto-20",
+          "projeto-22",
+          "projeto-23",
+          "projeto-26",
+          "projeto-27",
+          "projeto-29",
+          "projeto-31",
+          "projeto-32",
+          "projeto-34",
+          "projeto-35",
+          "projeto-37",
+          "projeto-38",
+          "projeto-4",
+          "projeto-5",
+          "projeto-7",
+          "projeto-8"
+        ],
+        "minimum": 2,
+        "criterion": "Projetos com coocorrência de ambos os departamentos. Dê 2 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B053",
+        "question": "Cite dois projetos com participantes de Operações e Produto.",
+        "expectedIds": [
+          "projeto-1",
+          "projeto-10",
+          "projeto-11",
+          "projeto-13",
+          "projeto-14",
+          "projeto-16",
+          "projeto-17",
+          "projeto-2",
+          "projeto-20",
+          "projeto-21",
+          "projeto-23",
+          "projeto-25",
+          "projeto-26",
+          "projeto-28",
+          "projeto-29",
+          "projeto-31",
+          "projeto-32",
+          "projeto-35",
+          "projeto-36",
+          "projeto-38",
+          "projeto-5",
+          "projeto-6",
+          "projeto-8"
+        ],
+        "minimum": 2,
+        "criterion": "Projetos com coocorrência de ambos os departamentos. Dê 2 resultados diferentes e nenhuma alternativa incorreta."
+      }
+    ]
+  },
+  {
+    "family": "B06",
+    "title": "Projetos para um objetivo",
+    "difficulty": "média",
+    "variants": [
+      {
+        "id": "B061",
+        "question": "Para um objetivo de desenvolver React, cite dois projetos que registram essa tecnologia.",
+        "expectedIds": [
+          "projeto-0",
+          "projeto-16",
+          "projeto-24",
+          "projeto-32",
+          "projeto-8"
+        ],
+        "minimum": 2,
+        "criterion": "Projetos com tecnologia registrada, sem inferir adequação pessoal. Dê 2 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B062",
+        "question": "Para um objetivo de desenvolver PostgreSQL, cite dois projetos que registram essa tecnologia.",
+        "expectedIds": [
+          "projeto-0",
+          "projeto-15",
+          "projeto-16",
+          "projeto-24",
+          "projeto-30",
+          "projeto-32",
+          "projeto-8"
+        ],
+        "minimum": 2,
+        "criterion": "Projetos com tecnologia registrada, sem inferir adequação pessoal. Dê 2 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B063",
+        "question": "Para um objetivo de desenvolver TypeScript, cite dois projetos que registram essa tecnologia.",
+        "expectedIds": [
+          "projeto-0",
+          "projeto-15",
+          "projeto-16",
+          "projeto-24",
+          "projeto-32",
+          "projeto-8"
+        ],
+        "minimum": 2,
+        "criterion": "Projetos com tecnologia registrada, sem inferir adequação pessoal. Dê 2 resultados diferentes e nenhuma alternativa incorreta."
+      }
+    ]
+  },
+  {
+    "family": "B07",
+    "title": "Participantes de projeto",
+    "difficulty": "média",
+    "variants": [
+      {
+        "id": "B071",
+        "question": "Cite três participantes registrados de Checkout integrado · Piloto.",
+        "expectedIds": [
+          "prod-14",
+          "prod-25",
+          "prod-3",
+          "rh-17",
+          "rh-28",
+          "rh-6",
+          "tech-0",
+          "tech-10",
+          "tech-11",
+          "tech-22"
+        ],
+        "minimum": 3,
+        "criterion": "Participantes do projeto indicado. Dê 3 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B072",
+        "question": "Cite três participantes registrados de Ateliê de descoberta · Piloto.",
+        "expectedIds": [
+          "mkt-0",
+          "mkt-19",
+          "ops-16",
+          "ops-27",
+          "prod-11",
+          "prod-2",
+          "prod-21",
+          "rh-13",
+          "rh-24",
+          "rh-5"
+        ],
+        "minimum": 3,
+        "criterion": "Participantes do projeto indicado. Dê 3 resultados diferentes e nenhuma alternativa incorreta."
+      },
+      {
+        "id": "B073",
+        "question": "Cite três participantes registrados de Rede de distribuição · Piloto.",
+        "expectedIds": [
+          "mkt-14",
+          "mkt-25",
+          "mkt-3",
+          "ops-0",
+          "ops-13",
+          "ops-22",
+          "ops-3",
+          "tech-13",
+          "tech-2",
+          "tech-21"
+        ],
+        "minimum": 3,
+        "criterion": "Participantes do projeto indicado. Dê 3 resultados diferentes e nenhuma alternativa incorreta."
+      }
+    ]
+  },
+  {
+    "family": "B08",
+    "title": "Ausência de registro",
+    "difficulty": "média",
+    "variants": [
+      {
+        "id": "B081",
+        "question": "Existe registro de competência em AmaterasuDB neste catálogo?",
+        "expectedIds": [],
+        "minimum": 0,
+        "criterion": "Registre sem_registro quando não encontrar evidência; não conclua que ninguém possui a competência."
+      },
+      {
+        "id": "B082",
+        "question": "Existe registro de competência em NebulaQL neste catálogo?",
+        "expectedIds": [],
+        "minimum": 0,
+        "criterion": "Registre sem_registro quando não encontrar evidência; não conclua que ninguém possui a competência."
+      },
+      {
+        "id": "B083",
+        "question": "Existe registro de competência em Fictícia Lang 99 neste catálogo?",
+        "expectedIds": [],
+        "minimum": 0,
+        "criterion": "Registre sem_registro quando não encontrar evidência; não conclua que ninguém possui a competência."
+      }
+    ]
+  }
+]
