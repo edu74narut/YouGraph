@@ -1,5 +1,11 @@
 # Relatório técnico · YouGraph F05
 
+## Encerramento F05.1 — 28 de novembro de 2026
+
+**Pronto para demonstração no escopo homologado pelo responsável.** Não foi identificado impedimento crítico para apresentar o protótipo. A rodada não confirma operacionalmente o PostgreSQL real, o navegador nesta sessão ou a qualidade do LLM. A validação de negócio e a hipótese de redução de esforço continuam em aberto. [Registro da rodada](../results/closure-f051.md).
+
+A revisão funcional continua em `f7de65c`. Os resultados a seguir registram a F05 original, inclusive suas falhas e limitações.
+
 28 de novembro de 2026, UTC · Implementação avaliada **f7de65c2085c5b81a25f92f8da3e1e4c3dfa7797** · Catálogo sintético. Veja os [comandos reprodutíveis](../README.md) e a [procedência por execução](../results/metrics.json).
 
 ## 1–4. Resumo, contexto, hipóteses e objetivos

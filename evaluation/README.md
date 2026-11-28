@@ -1,5 +1,11 @@
 # F05 · Avaliação experimental do YouGraph
 
+## Encerramento F05.1
+
+[Registro final da rodada](results/closure-f051.md). A bateria real foi tentada e parou no DNS antes de enviar chamadas. Para retomar, use somente a base exclusiva descrita abaixo. Se o contêiner já existir, confirme nome, imagem, porta e credenciais da base de avaliação antes de reutilizá-lo. Quando Playwright e Chromium já estiverem presentes, pule a instalação.
+
+O diretório convencional pode ser exportado com `python evaluation/scripts/oracle.py --csv evaluation/work/diretorio`. As tarefas, fichas, cronômetro e análise estão no [protocolo humano](protocols/human-benchmark.md). A revisão de afirmações segue a [rubrica](protocols/ai-evaluation.md). Esses procedimentos usam dados sintéticos e ficam separados da homologação técnica.
+
 Revisão da aplicação avaliada: `f7de65c2085c5b81a25f92f8da3e1e4c3dfa7797`. Data da rodada: 28 de novembro de 2026, UTC. O conjunto de IA foi fixado em `52de851` antes da bateria. `e24dfbf` omitiu o texto de dois objetivos sintéticos do arquivo de gabarito e preservou as regras de aprovação. A avaliação não alterou a aplicação.
 
 - [Relatório técnico](reports/technical-report.md) · [Resumo executivo](reports/executive-summary.md) · [Evidências para apresentação](reports/presentation-evidence.md)

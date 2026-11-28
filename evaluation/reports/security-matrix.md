@@ -1,5 +1,7 @@
 # Segurança e privacidade
 
+**F05.1.** A nova suíte padrão aprovou os testes locais existentes. Os dois testes SQL opt-in ficaram ignorados porque o banco exclusivo não pôde ser iniciado. A Groq não recebeu chamadas. A falha R02 permanece aberta, de gravidade moderada no escopo testado, pois troca a intenção da consulta e mostra o objetivo do titular. Não foi observada exposição de valor protegido de terceiros naquele ensaio. O erro de filtros compostos também é moderado por reduzir a relevância. Nenhum cenário de segurança adicional foi executado em produção. [Registro da rodada](../results/closure-f051.md).
+
 Escopo: commit `f7de65c`, dados sintéticos, testes locais de software, armazenamento de teste e provedor simulado. Os únicos pedidos ao ambiente público foram os GETs de smoke e não chegaram a receber resposta HTTP. A rodada não incluiu ataque à produção. A matriz indica os controles testados, com limites do método.
 
 | Cenário | Risco | Esperado | Observado | Estado e limitação |

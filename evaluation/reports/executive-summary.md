@@ -1,5 +1,7 @@
 # YouGraph · Resumo executivo F05
 
+**Encerramento F05.1.** O protótipo está pronto para demonstração no escopo homologado pelo responsável, que reportou 6/6 smokes públicos aprovados. A nova execução local reafirmou 104 testes aprovados. DNS e permissões do ambiente impediram confirmar Groq, PostgreSQL e navegador nesta rodada. As métricas do pitch continuam sendo as de recuperação sintética e integração simulada. [Registro da rodada](../results/closure-f051.md) · [Repositório](https://github.com/edu74narut/YouGraph).
+
 O YouGraph investiga como tornar conhecimentos profissionais e relações de colaboração mais fáceis de localizar. A hipótese é que mostrar conexões e suas fontes pode diminuir o esforço de descoberta. A rodada usou exclusivamente dados sintéticos. Ainda não houve estudo de produtividade ou pesquisa com funcionários da YouShop.
 
 **Como funciona.** A interface em React e Canvas mostra departamentos, competências, pessoas, projetos e relações. O assistente consulta registros permitidos e apresenta evidências navegáveis. Quando o modo real é aplicável, o GPT-OSS 20B planeja uma ferramenta e/ou seleciona candidatos. O backend valida IDs e monta a resposta. Consultas à própria carreira podem rodar localmente. A arquitetura usa Express, Prisma, PostgreSQL, Vercel, Neon e GroqCloud.

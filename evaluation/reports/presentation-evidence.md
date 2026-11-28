@@ -1,5 +1,7 @@
 # Evidências para apresentação · YouGraph
 
+**F05.1.** Use já os totais do catálogo sintético, as métricas de recuperação com os respectivos denominadores e as 104 aprovações de software. Cite os **6/6 smokes públicos** como resultado reportado pelo responsável. A tentativa desta sessão recebeu zero respostas HTTP por falha de DNS. PostgreSQL, navegador, inferência real e revisão humana seguem sem medição nesta rodada. [Registro da rodada](../results/closure-f051.md).
+
 Revisão avaliada em todos os itens locais: **`f7de65c`**. Cada valor vem de execução ou cálculo rastreável sobre o catálogo sintético. As evidências prontas têm escopo específico. Os itens pendentes indicam medições necessárias.
 
 ## A. Qualidade da recuperação de conhecimento
