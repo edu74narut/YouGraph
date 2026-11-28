@@ -1,0 +1,4305 @@
+{
+  "dateUtc": "2026-11-28T16:10:14.928Z",
+  "implementationCommit": "f7de65c2085c5b81a25f92f8da3e1e4c3dfa7797",
+  "datasetCommit": "e24dfbfd050b4187376b090550cd5129df5ab915",
+  "caseSha256": "3367b77475d3c0a17b56ec0ac5ef5cf878c05eb4c1eccdfde42cf8abf53acaa8",
+  "catalogSha256": "8f2eabd53a9b27aa3abf5a6bee3bca716247cf2d1ee7c1cf3ce3caa440485989",
+  "node": "v22.23.1",
+  "environment": "linux/x64",
+  "group": "tools",
+  "configuration": "Ferramentas tipadas com argumentos pré-especificados; sem roteamento de linguagem.",
+  "sampleSize": 35,
+  "responses": [
+    {
+      "id": "S01",
+      "category": "competências",
+      "elapsedMs": 11.90433200000001,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findPeople",
+        "args": {
+          "skill": "React"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "tech-10",
+        "tech-22",
+        "tech-0",
+        "tech-16",
+        "tech-19",
+        "tech-13"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:tech-10",
+            "type": "person",
+            "label": "Elisa Alves",
+            "detail": "Engenharia de software · Pleno · Competências registradas: Observabilidade, Acessibilidade web, Linux, Telemetria, React",
+            "personIds": [
+              "tech-10"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Observabilidade",
+              "Acessibilidade web",
+              "Linux",
+              "Telemetria",
+              "React"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-22",
+            "type": "person",
+            "label": "Felipe Costa",
+            "detail": "Engenharia de software · Pleno · Competências registradas: React, Arquitetura, Testes, APIs, Filas",
+            "personIds": [
+              "tech-22"
+            ],
+            "projectIds": [],
+            "skills": [
+              "React",
+              "Arquitetura",
+              "Testes",
+              "APIs",
+              "Filas"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-0",
+            "type": "person",
+            "label": "Mariana Alves",
+            "detail": "Engenharia de software · Júnior · Competências registradas: React, Arquitetura, Testes, APIs, Filas",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [],
+            "skills": [
+              "React",
+              "Arquitetura",
+              "Testes",
+              "APIs",
+              "Filas"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-16",
+            "type": "person",
+            "label": "Miguel Duarte",
+            "detail": "Engenharia de software · Pleno · Competências registradas: Linux, Telemetria, React, Arquitetura, Testes",
+            "personIds": [
+              "tech-16"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Linux",
+              "Telemetria",
+              "React",
+              "Arquitetura",
+              "Testes"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-19",
+            "type": "person",
+            "label": "Nina Matos",
+            "detail": "Engenharia de plataforma · Pleno · Competências registradas: Telemetria, React, Arquitetura, Testes, APIs",
+            "personIds": [
+              "tech-19"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Telemetria",
+              "React",
+              "Arquitetura",
+              "Testes",
+              "APIs"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-13",
+            "type": "person",
+            "label": "Sofia Nunes",
+            "detail": "Engenharia de plataforma · Pleno · Competências registradas: Acessibilidade web, Linux, Telemetria, React, Arquitetura",
+            "personIds": [
+              "tech-13"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Acessibilidade web",
+              "Linux",
+              "Telemetria",
+              "React",
+              "Arquitetura"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "S02",
+      "category": "competências",
+      "elapsedMs": 2.8882409999999936,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findPeople",
+        "args": {
+          "skill": "SQL"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "tech-21",
+        "tech-15",
+        "tech-27",
+        "tech-5",
+        "tech-18",
+        "tech-2",
+        "tech-24"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:tech-21",
+            "type": "person",
+            "label": "Bia Moraes",
+            "detail": "Engenharia de plataforma · Júnior · Competências registradas: Modelagem relacional, PostgreSQL, SQL, Docker, Redis",
+            "personIds": [
+              "tech-21"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Modelagem relacional",
+              "PostgreSQL",
+              "SQL",
+              "Docker",
+              "Redis"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-15",
+            "type": "person",
+            "label": "Bruna Reis",
+            "detail": "Engenharia de plataforma · Júnior · Competências registradas: CI/CD, Shell, Modelagem relacional, PostgreSQL, SQL",
+            "personIds": [
+              "tech-15"
+            ],
+            "projectIds": [],
+            "skills": [
+              "CI/CD",
+              "Shell",
+              "Modelagem relacional",
+              "PostgreSQL",
+              "SQL"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-27",
+            "type": "person",
+            "label": "Cora Freitas",
+            "detail": "Engenharia de plataforma · Júnior · Competências registradas: SQL, Docker, Redis, CSS, Segurança web",
+            "personIds": [
+              "tech-27"
+            ],
+            "projectIds": [],
+            "skills": [
+              "SQL",
+              "Docker",
+              "Redis",
+              "CSS",
+              "Segurança web"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-5",
+            "type": "person",
+            "label": "Helena Reis",
+            "detail": "Engenharia de plataforma · Sênior · Competências registradas: SQL, Docker, Redis, CSS, Segurança web",
+            "personIds": [
+              "tech-5"
+            ],
+            "projectIds": [],
+            "skills": [
+              "SQL",
+              "Docker",
+              "Redis",
+              "CSS",
+              "Segurança web"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-18",
+            "type": "person",
+            "label": "Igor Prado",
+            "detail": "Engenharia de software · Júnior · Competências registradas: Shell, Modelagem relacional, PostgreSQL, SQL, Docker",
+            "personIds": [
+              "tech-18"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Shell",
+              "Modelagem relacional",
+              "PostgreSQL",
+              "SQL",
+              "Docker"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-2",
+            "type": "person",
+            "label": "Lucas Costa",
+            "detail": "Engenharia de software · Sênior · Competências registradas: PostgreSQL, SQL, Docker, Redis, CSS",
+            "personIds": [
+              "tech-2"
+            ],
+            "projectIds": [],
+            "skills": [
+              "PostgreSQL",
+              "SQL",
+              "Docker",
+              "Redis",
+              "CSS"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-24",
+            "type": "person",
+            "label": "Vitor Lima",
+            "detail": "Engenharia de software · Júnior · Competências registradas: PostgreSQL, SQL, Docker, Redis, CSS",
+            "personIds": [
+              "tech-24"
+            ],
+            "projectIds": [],
+            "skills": [
+              "PostgreSQL",
+              "SQL",
+              "Docker",
+              "Redis",
+              "CSS"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "S03",
+      "category": "competências",
+      "elapsedMs": 3.8110750000000166,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findKnowledge",
+        "args": {
+          "skill": "PostgreSQL"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "tech"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "department:tech",
+            "type": "department",
+            "label": "Tecnologia",
+            "detail": "6 pessoa(s) com competência registrada: PostgreSQL",
+            "personIds": [
+              "tech-21",
+              "tech-15",
+              "tech-18",
+              "tech-2",
+              "tech-12",
+              "tech-24"
+            ],
+            "projectIds": [],
+            "skills": [
+              "PostgreSQL"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "S04",
+      "category": "competências",
+      "elapsedMs": 10.614830999999981,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findKnowledge",
+        "args": {
+          "skill": "Análise de dados"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "mkt",
+        "ops",
+        "prod"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "department:mkt",
+            "type": "department",
+            "label": "Marketing",
+            "detail": "6 pessoa(s) com competências relacionadas: Análise de canais",
+            "personIds": [
+              "mkt-14",
+              "mkt-27",
+              "mkt-5",
+              "mkt-17",
+              "mkt-11",
+              "mkt-8"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Análise de canais"
+            ],
+            "departmentIds": [
+              "mkt"
+            ],
+            "links": []
+          },
+          {
+            "id": "department:ops",
+            "type": "department",
+            "label": "Operações",
+            "detail": "10 pessoa(s) com competências relacionadas: Análise de causa, Controle estatístico",
+            "personIds": [
+              "ops-14",
+              "ops-21",
+              "ops-15",
+              "ops-9",
+              "ops-20",
+              "ops-18",
+              "ops-17",
+              "ops-11"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Análise de causa",
+              "Controle estatístico"
+            ],
+            "departmentIds": [
+              "ops"
+            ],
+            "links": []
+          },
+          {
+            "id": "department:prod",
+            "type": "department",
+            "label": "Produto",
+            "detail": "13 pessoa(s) com competências relacionadas: Pesquisa quantitativa, Análise de funil",
+            "personIds": [
+              "prod-14",
+              "prod-3",
+              "prod-28",
+              "prod-22",
+              "prod-20",
+              "prod-17",
+              "prod-25",
+              "prod-11"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Pesquisa quantitativa",
+              "Análise de funil"
+            ],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "S05",
+      "category": "competências",
+      "elapsedMs": 1.5458750000000236,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findPeople",
+        "args": {
+          "skill": "SEO"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "mkt-10",
+        "mkt-22",
+        "mkt-0",
+        "mkt-16",
+        "mkt-19",
+        "mkt-13"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:mkt-10",
+            "type": "person",
+            "label": "Elisa Prado",
+            "detail": "Estratégia de marca · Pleno · Competências registradas: Growth, Direção de arte, Calendário editorial, Produção audiovisual, SEO",
+            "personIds": [
+              "mkt-10"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Growth",
+              "Direção de arte",
+              "Calendário editorial",
+              "Produção audiovisual",
+              "SEO"
+            ],
+            "departmentIds": [
+              "mkt"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:mkt-22",
+            "type": "person",
+            "label": "Felipe Alves",
+            "detail": "Estratégia de marca · Pleno · Competências registradas: SEO, Campanhas, Mídia paga, Pesquisa de mercado, Storytelling",
+            "personIds": [
+              "mkt-22"
+            ],
+            "projectIds": [],
+            "skills": [
+              "SEO",
+              "Campanhas",
+              "Mídia paga",
+              "Pesquisa de mercado",
+              "Storytelling"
+            ],
+            "departmentIds": [
+              "mkt"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:mkt-0",
+            "type": "person",
+            "label": "Mariana Prado",
+            "detail": "Estratégia de marca · Júnior · Competências registradas: SEO, Campanhas, Mídia paga, Pesquisa de mercado, Storytelling",
+            "personIds": [
+              "mkt-0"
+            ],
+            "projectIds": [],
+            "skills": [
+              "SEO",
+              "Campanhas",
+              "Mídia paga",
+              "Pesquisa de mercado",
+              "Storytelling"
+            ],
+            "departmentIds": [
+              "mkt"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:mkt-16",
+            "type": "person",
+            "label": "Miguel Lima",
+            "detail": "Estratégia de marca · Pleno · Competências registradas: Calendário editorial, Produção audiovisual, SEO, Campanhas, Mídia paga",
+            "personIds": [
+              "mkt-16"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Calendário editorial",
+              "Produção audiovisual",
+              "SEO",
+              "Campanhas",
+              "Mídia paga"
+            ],
+            "departmentIds": [
+              "mkt"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:mkt-19",
+            "type": "person",
+            "label": "Nina Freitas",
+            "detail": "Inteligência de mercado · Pleno · Competências registradas: Produção audiovisual, SEO, Campanhas, Mídia paga, Pesquisa de mercado",
+            "personIds": [
+              "mkt-19"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Produção audiovisual",
+              "SEO",
+              "Campanhas",
+              "Mídia paga",
+              "Pesquisa de mercado"
+            ],
+            "departmentIds": [
+              "mkt"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:mkt-13",
+            "type": "person",
+            "label": "Sofia Moraes",
+            "detail": "Inteligência de mercado · Pleno · Competências registradas: Direção de arte, Calendário editorial, Produção audiovisual, SEO, Campanhas",
+            "personIds": [
+              "mkt-13"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Direção de arte",
+              "Calendário editorial",
+              "Produção audiovisual",
+              "SEO",
+              "Campanhas"
+            ],
+            "departmentIds": [
+              "mkt"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "M01",
+      "category": "múltiplos critérios",
+      "elapsedMs": 3.3977050000000872,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findPeople",
+        "args": {
+          "skill": "React",
+          "project": "projeto-0"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "tech-10",
+        "tech-22",
+        "tech-0"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "membership:tech-10:projeto-0",
+            "type": "participation",
+            "label": "Elisa Alves · Checkout integrado · Piloto",
+            "detail": "Competência registrada em React. Participação registrada; a competência do perfil não comprova uso no projeto.",
+            "personIds": [
+              "tech-10"
+            ],
+            "projectIds": [
+              "projeto-0"
+            ],
+            "skills": [
+              "React"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-10",
+                "projectId": "projeto-0"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-22:projeto-0",
+            "type": "participation",
+            "label": "Felipe Costa · Checkout integrado · Piloto",
+            "detail": "Competência registrada em React. Participação registrada; a competência do perfil não comprova uso no projeto.",
+            "personIds": [
+              "tech-22"
+            ],
+            "projectIds": [
+              "projeto-0"
+            ],
+            "skills": [
+              "React"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-22",
+                "projectId": "projeto-0"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-0:projeto-0",
+            "type": "participation",
+            "label": "Mariana Alves · Checkout integrado · Piloto",
+            "detail": "Competência registrada em React. Participação registrada; a competência do perfil não comprova uso no projeto.",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [
+              "projeto-0"
+            ],
+            "skills": [
+              "React"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-0",
+                "projectId": "projeto-0"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "M02",
+      "category": "múltiplos critérios",
+      "elapsedMs": 1.2812650000000758,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findPeople",
+        "args": {
+          "skill": "Arquitetura"
+        }
+      },
+      "pass": false,
+      "errors": [
+        "irrelevant_ids"
+      ],
+      "counts": {
+        "tp": 5,
+        "fp": 2,
+        "fn": 0
+      },
+      "retrieved": [
+        "tech-3",
+        "tech-22",
+        "tech-25",
+        "tech-0",
+        "tech-16",
+        "tech-19",
+        "tech-13"
+      ],
+      "wrong": [
+        "tech-3",
+        "tech-25"
+      ],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:tech-3",
+            "type": "person",
+            "label": "Davi Nunes",
+            "detail": "Engenharia de plataforma · Júnior · Competências registradas: Arquitetura, Testes, APIs, Filas, CI/CD",
+            "personIds": [
+              "tech-3"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Arquitetura",
+              "Testes",
+              "APIs",
+              "Filas",
+              "CI/CD"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-22",
+            "type": "person",
+            "label": "Felipe Costa",
+            "detail": "Engenharia de software · Pleno · Competências registradas: React, Arquitetura, Testes, APIs, Filas",
+            "personIds": [
+              "tech-22"
+            ],
+            "projectIds": [],
+            "skills": [
+              "React",
+              "Arquitetura",
+              "Testes",
+              "APIs",
+              "Filas"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-25",
+            "type": "person",
+            "label": "Joana Reis",
+            "detail": "Engenharia de plataforma · Pleno · Competências registradas: Arquitetura, Testes, APIs, Filas, CI/CD",
+            "personIds": [
+              "tech-25"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Arquitetura",
+              "Testes",
+              "APIs",
+              "Filas",
+              "CI/CD"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-0",
+            "type": "person",
+            "label": "Mariana Alves",
+            "detail": "Engenharia de software · Júnior · Competências registradas: React, Arquitetura, Testes, APIs, Filas",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [],
+            "skills": [
+              "React",
+              "Arquitetura",
+              "Testes",
+              "APIs",
+              "Filas"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-16",
+            "type": "person",
+            "label": "Miguel Duarte",
+            "detail": "Engenharia de software · Pleno · Competências registradas: Linux, Telemetria, React, Arquitetura, Testes",
+            "personIds": [
+              "tech-16"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Linux",
+              "Telemetria",
+              "React",
+              "Arquitetura",
+              "Testes"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-19",
+            "type": "person",
+            "label": "Nina Matos",
+            "detail": "Engenharia de plataforma · Pleno · Competências registradas: Telemetria, React, Arquitetura, Testes, APIs",
+            "personIds": [
+              "tech-19"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Telemetria",
+              "React",
+              "Arquitetura",
+              "Testes",
+              "APIs"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-13",
+            "type": "person",
+            "label": "Sofia Nunes",
+            "detail": "Engenharia de plataforma · Pleno · Competências registradas: Acessibilidade web, Linux, Telemetria, React, Arquitetura",
+            "personIds": [
+              "tech-13"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Acessibilidade web",
+              "Linux",
+              "Telemetria",
+              "React",
+              "Arquitetura"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "M03",
+      "category": "múltiplos critérios",
+      "elapsedMs": 1.1184190000000171,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findPeople",
+        "args": {
+          "skill": "Lean",
+          "department": "ops"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "ops-21",
+        "ops-15",
+        "ops-18",
+        "ops-2",
+        "ops-12",
+        "ops-24"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:ops-21",
+            "type": "person",
+            "label": "Bia Freitas",
+            "detail": "Melhoria contínua · Júnior · Competências registradas: Controle estatístico, Lean, Qualidade, Kanban, Inventário",
+            "personIds": [
+              "ops-21"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Controle estatístico",
+              "Lean",
+              "Qualidade",
+              "Kanban",
+              "Inventário"
+            ],
+            "departmentIds": [
+              "ops"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:ops-15",
+            "type": "person",
+            "label": "Bruna Moraes",
+            "detail": "Melhoria contínua · Júnior · Competências registradas: Documentação, Roteirização, Controle estatístico, Lean, Qualidade",
+            "personIds": [
+              "ops-15"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Documentação",
+              "Roteirização",
+              "Controle estatístico",
+              "Lean",
+              "Qualidade"
+            ],
+            "departmentIds": [
+              "ops"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:ops-18",
+            "type": "person",
+            "label": "Igor Lima",
+            "detail": "Planejamento operacional · Júnior · Competências registradas: Roteirização, Controle estatístico, Lean, Qualidade, Kanban",
+            "personIds": [
+              "ops-18"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Roteirização",
+              "Controle estatístico",
+              "Lean",
+              "Qualidade",
+              "Kanban"
+            ],
+            "departmentIds": [
+              "ops"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:ops-2",
+            "type": "person",
+            "label": "Lucas Prado",
+            "detail": "Planejamento operacional · Sênior · Competências registradas: Lean, Qualidade, Kanban, Inventário, Atendimento",
+            "personIds": [
+              "ops-2"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Lean",
+              "Qualidade",
+              "Kanban",
+              "Inventário",
+              "Atendimento"
+            ],
+            "departmentIds": [
+              "ops"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:ops-12",
+            "type": "person",
+            "label": "Tiago Prado",
+            "detail": "Planejamento operacional · Júnior · Competências registradas: Previsão de demanda, Documentação, Roteirização, Controle estatístico, Lean",
+            "personIds": [
+              "ops-12"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Previsão de demanda",
+              "Documentação",
+              "Roteirização",
+              "Controle estatístico",
+              "Lean"
+            ],
+            "departmentIds": [
+              "ops"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:ops-24",
+            "type": "person",
+            "label": "Vitor Alves",
+            "detail": "Planejamento operacional · Júnior · Competências registradas: Lean, Qualidade, Kanban, Inventário, Atendimento",
+            "personIds": [
+              "ops-24"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Lean",
+              "Qualidade",
+              "Kanban",
+              "Inventário",
+              "Atendimento"
+            ],
+            "departmentIds": [
+              "ops"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "M04",
+      "category": "múltiplos critérios",
+      "elapsedMs": 0.5839700000000221,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findPeople",
+        "args": {
+          "skill": "TypeScript",
+          "department": "tech",
+          "role": "Sênior"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "tech-14",
+        "tech-20",
+        "tech-17",
+        "tech-11",
+        "tech-23"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:tech-14",
+            "type": "person",
+            "label": "André Lima",
+            "detail": "Engenharia de software · Sênior · Competências registradas: CSS, Segurança web, GraphQL, TypeScript, Node.js",
+            "personIds": [
+              "tech-14"
+            ],
+            "projectIds": [],
+            "skills": [
+              "CSS",
+              "Segurança web",
+              "GraphQL",
+              "TypeScript",
+              "Node.js"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-20",
+            "type": "person",
+            "label": "Hugo Alves",
+            "detail": "Engenharia de software · Sênior · Competências registradas: GraphQL, TypeScript, Node.js, Git, Observabilidade",
+            "personIds": [
+              "tech-20"
+            ],
+            "projectIds": [],
+            "skills": [
+              "GraphQL",
+              "TypeScript",
+              "Node.js",
+              "Git",
+              "Observabilidade"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-17",
+            "type": "person",
+            "label": "Isadora Freitas",
+            "detail": "Engenharia de plataforma · Sênior · Competências registradas: Segurança web, GraphQL, TypeScript, Node.js, Git",
+            "personIds": [
+              "tech-17"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Segurança web",
+              "GraphQL",
+              "TypeScript",
+              "Node.js",
+              "Git"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-11",
+            "type": "person",
+            "label": "Laura Moraes",
+            "detail": "Engenharia de plataforma · Sênior · Competências registradas: Redis, CSS, Segurança web, GraphQL, TypeScript",
+            "personIds": [
+              "tech-11"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Redis",
+              "CSS",
+              "Segurança web",
+              "GraphQL",
+              "TypeScript"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-23",
+            "type": "person",
+            "label": "Luana Nunes",
+            "detail": "Engenharia de plataforma · Sênior · Competências registradas: TypeScript, Node.js, Git, Observabilidade, Acessibilidade web",
+            "personIds": [
+              "tech-23"
+            ],
+            "projectIds": [],
+            "skills": [
+              "TypeScript",
+              "Node.js",
+              "Git",
+              "Observabilidade",
+              "Acessibilidade web"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "P01",
+      "category": "projetos e contribuições",
+      "elapsedMs": 2.6397000000000617,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findProjects",
+        "args": {
+          "project": "projeto-0",
+          "includeParticipants": true
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "tech-0",
+        "prod-3",
+        "rh-6",
+        "tech-11",
+        "prod-14",
+        "rh-17",
+        "tech-22",
+        "prod-25",
+        "rh-28",
+        "tech-10"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "team:projeto-0",
+            "type": "project",
+            "label": "Checkout integrado · Piloto",
+            "detail": "Área responsável: Tecnologia. Áreas com participação registrada: Tecnologia, Produto, Recursos Humanos. Participantes visíveis: Mariana Alves (Tecnologia) · Davi Reis (Produto) · Rafael Alves (Recursos Humanos) · Laura Moraes (Tecnologia) · André Duarte (Produto) · Isadora Moraes (Recursos Humanos) · Felipe Costa (Tecnologia) · Joana Freitas (Produto) · Diego Costa (Recursos Humanos) · Elisa Alves (Tecnologia)",
+            "personIds": [
+              "tech-0",
+              "prod-3",
+              "rh-6",
+              "tech-11",
+              "prod-14",
+              "rh-17",
+              "tech-22",
+              "prod-25",
+              "rh-28",
+              "tech-10"
+            ],
+            "projectIds": [
+              "projeto-0"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech",
+              "prod",
+              "rh"
+            ],
+            "links": [
+              {
+                "personId": "tech-0",
+                "projectId": "projeto-0"
+              },
+              {
+                "personId": "prod-3",
+                "projectId": "projeto-0"
+              },
+              {
+                "personId": "rh-6",
+                "projectId": "projeto-0"
+              },
+              {
+                "personId": "tech-11",
+                "projectId": "projeto-0"
+              },
+              {
+                "personId": "prod-14",
+                "projectId": "projeto-0"
+              },
+              {
+                "personId": "rh-17",
+                "projectId": "projeto-0"
+              },
+              {
+                "personId": "tech-22",
+                "projectId": "projeto-0"
+              },
+              {
+                "personId": "prod-25",
+                "projectId": "projeto-0"
+              },
+              {
+                "personId": "rh-28",
+                "projectId": "projeto-0"
+              },
+              {
+                "personId": "tech-10",
+                "projectId": "projeto-0"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "P02",
+      "category": "projetos e contribuições",
+      "elapsedMs": 1.7989840000000186,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findProjects",
+        "args": {
+          "person": "tech-0"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "projeto-0",
+        "projeto-15",
+        "projeto-30"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "membership:tech-0:projeto-0",
+            "type": "participation",
+            "label": "Mariana Alves · Checkout integrado · Piloto",
+            "detail": "Tecnologia · Área responsável: Tecnologia. Aplicou React na etapa de levantamento de Checkout integrado · Piloto.",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [
+              "projeto-0"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-0",
+                "projectId": "projeto-0"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-0:projeto-15",
+            "type": "participation",
+            "label": "Mariana Alves · Experiência de parceiros · Expansão",
+            "detail": "Tecnologia · Área responsável: Tecnologia. Aplicou React na etapa de validação de Experiência de parceiros · Expansão.",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [
+              "projeto-15"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-0",
+                "projectId": "projeto-15"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-0:projeto-30",
+            "type": "participation",
+            "label": "Mariana Alves · Mapa de oportunidades · Pesquisa",
+            "detail": "Tecnologia · Área responsável: Tecnologia. Aplicou React na etapa de levantamento de Mapa de oportunidades · Pesquisa.",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [
+              "projeto-30"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-0",
+                "projectId": "projeto-30"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "P03",
+      "category": "projetos e contribuições",
+      "elapsedMs": 1.1369730000000118,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findProjects",
+        "args": {
+          "skill": "TypeScript"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "projeto-32",
+        "projeto-8",
+        "projeto-16",
+        "projeto-24",
+        "projeto-0",
+        "projeto-15"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "project:projeto-32",
+            "type": "project",
+            "label": "Checkout integrado · Evolução",
+            "detail": "Área responsável: Recursos Humanos. Tecnologias registradas: React, PostgreSQL, TypeScript",
+            "personIds": [],
+            "projectIds": [
+              "projeto-32"
+            ],
+            "skills": [
+              "React",
+              "PostgreSQL",
+              "TypeScript"
+            ],
+            "departmentIds": [],
+            "links": []
+          },
+          {
+            "id": "project:projeto-8",
+            "type": "project",
+            "label": "Checkout integrado · Expansão",
+            "detail": "Área responsável: Operações. Tecnologias registradas: React, PostgreSQL, TypeScript",
+            "personIds": [],
+            "projectIds": [
+              "projeto-8"
+            ],
+            "skills": [
+              "React",
+              "PostgreSQL",
+              "TypeScript"
+            ],
+            "departmentIds": [],
+            "links": []
+          },
+          {
+            "id": "project:projeto-16",
+            "type": "project",
+            "label": "Checkout integrado · Integração",
+            "detail": "Área responsável: Produto. Tecnologias registradas: React, PostgreSQL, TypeScript",
+            "personIds": [],
+            "projectIds": [
+              "projeto-16"
+            ],
+            "skills": [
+              "React",
+              "PostgreSQL",
+              "TypeScript"
+            ],
+            "departmentIds": [],
+            "links": []
+          },
+          {
+            "id": "project:projeto-24",
+            "type": "project",
+            "label": "Checkout integrado · Pesquisa",
+            "detail": "Área responsável: Marketing. Tecnologias registradas: React, PostgreSQL, TypeScript",
+            "personIds": [],
+            "projectIds": [
+              "projeto-24"
+            ],
+            "skills": [
+              "React",
+              "PostgreSQL",
+              "TypeScript"
+            ],
+            "departmentIds": [],
+            "links": []
+          },
+          {
+            "id": "project:projeto-0",
+            "type": "project",
+            "label": "Checkout integrado · Piloto",
+            "detail": "Área responsável: Tecnologia. Tecnologias registradas: React, PostgreSQL, TypeScript",
+            "personIds": [],
+            "projectIds": [
+              "projeto-0"
+            ],
+            "skills": [
+              "React",
+              "PostgreSQL",
+              "TypeScript"
+            ],
+            "departmentIds": [],
+            "links": []
+          },
+          {
+            "id": "project:projeto-15",
+            "type": "project",
+            "label": "Experiência de parceiros · Expansão",
+            "detail": "Área responsável: Tecnologia. Tecnologias registradas: TypeScript, PostgreSQL, Arquitetura",
+            "personIds": [],
+            "projectIds": [
+              "projeto-15"
+            ],
+            "skills": [
+              "TypeScript",
+              "PostgreSQL",
+              "Arquitetura"
+            ],
+            "departmentIds": [],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "P04",
+      "category": "projetos e contribuições",
+      "elapsedMs": 0.6117100000000164,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findProjects",
+        "args": {
+          "department": "ops",
+          "project": "projeto-3"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 1
+      },
+      "retrieved": [
+        "ops-0:projeto-3",
+        "ops-13:projeto-3",
+        "ops-22:projeto-3"
+      ],
+      "wrong": [],
+      "partialCoverage": true,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "membership:ops-0:projeto-3",
+            "type": "participation",
+            "label": "Mariana Duarte · Rede de distribuição · Piloto",
+            "detail": "Operações · Área responsável: Operações. Aplicou Logística na etapa de levantamento de Rede de distribuição · Piloto.",
+            "personIds": [
+              "ops-0"
+            ],
+            "projectIds": [
+              "projeto-3"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "ops"
+            ],
+            "links": [
+              {
+                "personId": "ops-0",
+                "projectId": "projeto-3"
+              }
+            ]
+          },
+          {
+            "id": "membership:ops-13:projeto-3",
+            "type": "participation",
+            "label": "Sofia Matos · Rede de distribuição · Piloto",
+            "detail": "Operações · Área responsável: Operações. Aplicou BPMN na etapa de validação de Rede de distribuição · Piloto.",
+            "personIds": [
+              "ops-13"
+            ],
+            "projectIds": [
+              "projeto-3"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "ops"
+            ],
+            "links": [
+              {
+                "personId": "ops-13",
+                "projectId": "projeto-3"
+              }
+            ]
+          },
+          {
+            "id": "membership:ops-22:projeto-3",
+            "type": "participation",
+            "label": "Felipe Prado · Rede de distribuição · Piloto",
+            "detail": "Operações · Área responsável: Operações. Aplicou Logística na etapa de implementação de Rede de distribuição · Piloto.",
+            "personIds": [
+              "ops-22"
+            ],
+            "projectIds": [
+              "projeto-3"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "ops"
+            ],
+            "links": [
+              {
+                "personId": "ops-22",
+                "projectId": "projeto-3"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "C01",
+      "category": "colaboração interdepartamental",
+      "elapsedMs": 8.52365599999996,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findCollaboration",
+        "args": {
+          "departments": [
+            "tech",
+            "prod"
+          ]
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 22
+      },
+      "retrieved": [
+        "projeto-9",
+        "projeto-17",
+        "projeto-25",
+        "projeto-32"
+      ],
+      "wrong": [],
+      "partialCoverage": true,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "collaboration:projeto-9",
+            "type": "project",
+            "label": "Ateliê de descoberta · Expansão",
+            "detail": "Participação no mesmo projeto: Rafael Prado · Davi Nunes",
+            "personIds": [
+              "prod-6",
+              "tech-3"
+            ],
+            "projectIds": [
+              "projeto-9"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "prod",
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "prod-6",
+                "projectId": "projeto-9"
+              },
+              {
+                "personId": "tech-3",
+                "projectId": "projeto-9"
+              }
+            ]
+          },
+          {
+            "id": "collaboration:projeto-17",
+            "type": "project",
+            "label": "Ateliê de descoberta · Integração",
+            "detail": "Participação no mesmo projeto: Lucas Lima · Lara Matos",
+            "personIds": [
+              "prod-2",
+              "tech-29"
+            ],
+            "projectIds": [
+              "projeto-17"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "prod",
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "prod-2",
+                "projectId": "projeto-17"
+              },
+              {
+                "personId": "tech-29",
+                "projectId": "projeto-17"
+              }
+            ]
+          },
+          {
+            "id": "collaboration:projeto-25",
+            "type": "project",
+            "label": "Ateliê de descoberta · Pesquisa",
+            "detail": "Participação no mesmo projeto: Diego Alves · Joana Reis",
+            "personIds": [
+              "prod-28",
+              "tech-25"
+            ],
+            "projectIds": [
+              "projeto-25"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "prod",
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "prod-28",
+                "projectId": "projeto-25"
+              },
+              {
+                "personId": "tech-25",
+                "projectId": "projeto-25"
+              }
+            ]
+          },
+          {
+            "id": "collaboration:projeto-32",
+            "type": "project",
+            "label": "Checkout integrado · Evolução",
+            "detail": "Participação no mesmo projeto: Isadora Matos · André Lima",
+            "personIds": [
+              "prod-17",
+              "tech-14"
+            ],
+            "projectIds": [
+              "projeto-32"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "prod",
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "prod-17",
+                "projectId": "projeto-32"
+              },
+              {
+                "personId": "tech-14",
+                "projectId": "projeto-32"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "C02",
+      "category": "colaboração interdepartamental",
+      "elapsedMs": 13.462098000000083,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findProjects",
+        "args": {
+          "department": "tech",
+          "projectDepartment": "mkt"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 9,
+        "fp": 0,
+        "fn": 13
+      },
+      "retrieved": [
+        "tech-3:projeto-9",
+        "tech-17:projeto-9",
+        "tech-26:projeto-9",
+        "tech-19:projeto-24",
+        "tech-2:projeto-24",
+        "tech-14:projeto-24",
+        "tech-6:projeto-39",
+        "tech-15:projeto-39",
+        "tech-25:projeto-39"
+      ],
+      "wrong": [],
+      "partialCoverage": true,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "membership:tech-3:projeto-9",
+            "type": "participation",
+            "label": "Davi Nunes · Ateliê de descoberta · Expansão",
+            "detail": "Tecnologia · Área responsável: Marketing. Aplicou Arquitetura na etapa de levantamento de Ateliê de descoberta · Expansão.",
+            "personIds": [
+              "tech-3"
+            ],
+            "projectIds": [
+              "projeto-9"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-3",
+                "projectId": "projeto-9"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-17:projeto-9",
+            "type": "participation",
+            "label": "Isadora Freitas · Ateliê de descoberta · Expansão",
+            "detail": "Tecnologia · Área responsável: Marketing. Aplicou Segurança web na etapa de validação de Ateliê de descoberta · Expansão.",
+            "personIds": [
+              "tech-17"
+            ],
+            "projectIds": [
+              "projeto-9"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-17",
+                "projectId": "projeto-9"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-26:projeto-9",
+            "type": "participation",
+            "label": "Arthur Duarte · Ateliê de descoberta · Expansão",
+            "detail": "Tecnologia · Área responsável: Marketing. Aplicou Node.js na etapa de implementação de Ateliê de descoberta · Expansão.",
+            "personIds": [
+              "tech-26"
+            ],
+            "projectIds": [
+              "projeto-9"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-26",
+                "projectId": "projeto-9"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-19:projeto-24",
+            "type": "participation",
+            "label": "Nina Matos · Checkout integrado · Pesquisa",
+            "detail": "Tecnologia · Área responsável: Marketing. Aplicou Telemetria na etapa de levantamento de Checkout integrado · Pesquisa.",
+            "personIds": [
+              "tech-19"
+            ],
+            "projectIds": [
+              "projeto-24"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-19",
+                "projectId": "projeto-24"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-2:projeto-24",
+            "type": "participation",
+            "label": "Lucas Costa · Checkout integrado · Pesquisa",
+            "detail": "Tecnologia · Área responsável: Marketing. Aplicou PostgreSQL na etapa de validação de Checkout integrado · Pesquisa.",
+            "personIds": [
+              "tech-2"
+            ],
+            "projectIds": [
+              "projeto-24"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-2",
+                "projectId": "projeto-24"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-14:projeto-24",
+            "type": "participation",
+            "label": "André Lima · Checkout integrado · Pesquisa",
+            "detail": "Tecnologia · Área responsável: Marketing. Aplicou CSS na etapa de implementação de Checkout integrado · Pesquisa.",
+            "personIds": [
+              "tech-14"
+            ],
+            "projectIds": [
+              "projeto-24"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-14",
+                "projectId": "projeto-24"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-6:projeto-39",
+            "type": "participation",
+            "label": "Rafael Duarte · Experiência de parceiros · Evolução",
+            "detail": "Tecnologia · Área responsável: Marketing. Aplicou Testes na etapa de levantamento de Experiência de parceiros · Evolução.",
+            "personIds": [
+              "tech-6"
+            ],
+            "projectIds": [
+              "projeto-39"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-6",
+                "projectId": "projeto-39"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-15:projeto-39",
+            "type": "participation",
+            "label": "Bruna Reis · Experiência de parceiros · Evolução",
+            "detail": "Tecnologia · Área responsável: Marketing. Aplicou CI/CD na etapa de validação de Experiência de parceiros · Evolução.",
+            "personIds": [
+              "tech-15"
+            ],
+            "projectIds": [
+              "projeto-39"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-15",
+                "projectId": "projeto-39"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-25:projeto-39",
+            "type": "participation",
+            "label": "Joana Reis · Experiência de parceiros · Evolução",
+            "detail": "Tecnologia · Área responsável: Marketing. Aplicou Arquitetura na etapa de implementação de Experiência de parceiros · Evolução.",
+            "personIds": [
+              "tech-25"
+            ],
+            "projectIds": [
+              "projeto-39"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-25",
+                "projectId": "projeto-39"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "C03",
+      "category": "colaboração interdepartamental",
+      "elapsedMs": 4.923704000000043,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findProjects",
+        "args": {
+          "crossDepartment": true
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 8,
+        "fp": 0,
+        "fn": 32
+      },
+      "retrieved": [
+        "projeto-33",
+        "projeto-9",
+        "projeto-17",
+        "projeto-25",
+        "projeto-1",
+        "projeto-32",
+        "projeto-8",
+        "projeto-16"
+      ],
+      "wrong": [],
+      "partialCoverage": true,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "team:projeto-33",
+            "type": "project",
+            "label": "Ateliê de descoberta · Evolução",
+            "detail": "Área responsável: Operações. Áreas com participação registrada: Operações, Marketing, Tecnologia. Participantes de referência: Mariana Duarte (Operações) · Davi Moraes (Marketing) · Bia Moraes (Tecnologia)",
+            "personIds": [
+              "ops-0",
+              "mkt-3",
+              "tech-21"
+            ],
+            "projectIds": [
+              "projeto-33"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "ops",
+              "mkt",
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "ops-0",
+                "projectId": "projeto-33"
+              },
+              {
+                "personId": "mkt-3",
+                "projectId": "projeto-33"
+              },
+              {
+                "personId": "tech-21",
+                "projectId": "projeto-33"
+              }
+            ]
+          },
+          {
+            "id": "team:projeto-9",
+            "type": "project",
+            "label": "Ateliê de descoberta · Expansão",
+            "detail": "Área responsável: Marketing. Áreas com participação registrada: Marketing, Tecnologia, Produto. Participantes de referência: Felipe Alves (Marketing) · Davi Nunes (Tecnologia) · Rafael Prado (Produto)",
+            "personIds": [
+              "mkt-22",
+              "tech-3",
+              "prod-6"
+            ],
+            "projectIds": [
+              "projeto-9"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "mkt",
+              "tech",
+              "prod"
+            ],
+            "links": [
+              {
+                "personId": "mkt-22",
+                "projectId": "projeto-9"
+              },
+              {
+                "personId": "tech-3",
+                "projectId": "projeto-9"
+              },
+              {
+                "personId": "prod-6",
+                "projectId": "projeto-9"
+              }
+            ]
+          },
+          {
+            "id": "team:projeto-17",
+            "type": "project",
+            "label": "Ateliê de descoberta · Integração",
+            "detail": "Área responsável: Recursos Humanos. Áreas com participação registrada: Recursos Humanos, Operações, Marketing, Tecnologia, Produto. Participantes de referência: Helena Matos (Recursos Humanos) · Pedro Lima (Operações) · Laura Matos (Marketing) · Lara Matos (Tecnologia) · Lucas Lima (Produto)",
+            "personIds": [
+              "rh-5",
+              "ops-8",
+              "mkt-11",
+              "tech-29",
+              "prod-2"
+            ],
+            "projectIds": [
+              "projeto-17"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "rh",
+              "ops",
+              "mkt",
+              "tech",
+              "prod"
+            ],
+            "links": [
+              {
+                "personId": "rh-5",
+                "projectId": "projeto-17"
+              },
+              {
+                "personId": "ops-8",
+                "projectId": "projeto-17"
+              },
+              {
+                "personId": "mkt-11",
+                "projectId": "projeto-17"
+              },
+              {
+                "personId": "tech-29",
+                "projectId": "projeto-17"
+              },
+              {
+                "personId": "prod-2",
+                "projectId": "projeto-17"
+              }
+            ]
+          },
+          {
+            "id": "team:projeto-25",
+            "type": "project",
+            "label": "Ateliê de descoberta · Pesquisa",
+            "detail": "Área responsável: Tecnologia. Áreas com participação registrada: Tecnologia, Produto, Recursos Humanos, Operações. Participantes de referência: Joana Reis (Tecnologia) · Diego Alves (Produto) · Ana Reis (Recursos Humanos) · Clara Alves (Operações)",
+            "personIds": [
+              "tech-25",
+              "prod-28",
+              "rh-1",
+              "ops-4"
+            ],
+            "projectIds": [
+              "projeto-25"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech",
+              "prod",
+              "rh",
+              "ops"
+            ],
+            "links": [
+              {
+                "personId": "tech-25",
+                "projectId": "projeto-25"
+              },
+              {
+                "personId": "prod-28",
+                "projectId": "projeto-25"
+              },
+              {
+                "personId": "rh-1",
+                "projectId": "projeto-25"
+              },
+              {
+                "personId": "ops-4",
+                "projectId": "projeto-25"
+              }
+            ]
+          },
+          {
+            "id": "team:projeto-1",
+            "type": "project",
+            "label": "Ateliê de descoberta · Piloto",
+            "detail": "Área responsável: Produto. Áreas com participação registrada: Produto, Recursos Humanos, Operações, Marketing. Participantes de referência: Laura Nunes (Produto) · Sofia Freitas (Recursos Humanos) · Miguel Costa (Operações) · Nina Freitas (Marketing)",
+            "personIds": [
+              "prod-11",
+              "rh-13",
+              "ops-16",
+              "mkt-19"
+            ],
+            "projectIds": [
+              "projeto-1"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "prod",
+              "rh",
+              "ops",
+              "mkt"
+            ],
+            "links": [
+              {
+                "personId": "prod-11",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "rh-13",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "ops-16",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "mkt-19",
+                "projectId": "projeto-1"
+              }
+            ]
+          },
+          {
+            "id": "team:projeto-32",
+            "type": "project",
+            "label": "Checkout integrado · Evolução",
+            "detail": "Área responsável: Recursos Humanos. Áreas com participação registrada: Recursos Humanos, Operações, Marketing, Tecnologia, Produto. Participantes de referência: Hugo Lima (Recursos Humanos) · Luana Matos (Operações) · Arthur Lima (Marketing) · André Lima (Tecnologia) · Isadora Matos (Produto)",
+            "personIds": [
+              "rh-20",
+              "ops-23",
+              "mkt-26",
+              "tech-14",
+              "prod-17"
+            ],
+            "projectIds": [
+              "projeto-32"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "rh",
+              "ops",
+              "mkt",
+              "tech",
+              "prod"
+            ],
+            "links": [
+              {
+                "personId": "rh-20",
+                "projectId": "projeto-32"
+              },
+              {
+                "personId": "ops-23",
+                "projectId": "projeto-32"
+              },
+              {
+                "personId": "mkt-26",
+                "projectId": "projeto-32"
+              },
+              {
+                "personId": "tech-14",
+                "projectId": "projeto-32"
+              },
+              {
+                "personId": "prod-17",
+                "projectId": "projeto-32"
+              }
+            ]
+          },
+          {
+            "id": "team:projeto-8",
+            "type": "project",
+            "label": "Checkout integrado · Expansão",
+            "detail": "Área responsável: Operações. Áreas com participação registrada: Operações, Marketing, Tecnologia, Produto, Recursos Humanos. Participantes de referência: Helena Moraes (Operações) · Pedro Duarte (Marketing) · Tiago Costa (Tecnologia) · Lara Moraes (Produto) · Lucas Duarte (Recursos Humanos)",
+            "personIds": [
+              "ops-5",
+              "mkt-8",
+              "tech-12",
+              "prod-29",
+              "rh-2"
+            ],
+            "projectIds": [
+              "projeto-8"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "ops",
+              "mkt",
+              "tech",
+              "prod",
+              "rh"
+            ],
+            "links": [
+              {
+                "personId": "ops-5",
+                "projectId": "projeto-8"
+              },
+              {
+                "personId": "mkt-8",
+                "projectId": "projeto-8"
+              },
+              {
+                "personId": "tech-12",
+                "projectId": "projeto-8"
+              },
+              {
+                "personId": "prod-29",
+                "projectId": "projeto-8"
+              },
+              {
+                "personId": "rh-2",
+                "projectId": "projeto-8"
+              }
+            ]
+          },
+          {
+            "id": "team:projeto-16",
+            "type": "project",
+            "label": "Checkout integrado · Integração",
+            "detail": "Área responsável: Produto. Áreas com participação registrada: Produto, Recursos Humanos, Operações, Marketing. Participantes de referência: Joana Freitas (Produto) · Diego Costa (Recursos Humanos) · Ana Freitas (Operações) · Clara Costa (Marketing)",
+            "personIds": [
+              "prod-25",
+              "rh-28",
+              "ops-1",
+              "mkt-4"
+            ],
+            "projectIds": [
+              "projeto-16"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "prod",
+              "rh",
+              "ops",
+              "mkt"
+            ],
+            "links": [
+              {
+                "personId": "prod-25",
+                "projectId": "projeto-16"
+              },
+              {
+                "personId": "rh-28",
+                "projectId": "projeto-16"
+              },
+              {
+                "personId": "ops-1",
+                "projectId": "projeto-16"
+              },
+              {
+                "personId": "mkt-4",
+                "projectId": "projeto-16"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "C04",
+      "category": "colaboração interdepartamental",
+      "elapsedMs": 0.9114329999999882,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findCollaboration",
+        "args": {
+          "departments": [
+            "rh",
+            "ops",
+            "mkt"
+          ]
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 17
+      },
+      "retrieved": [
+        "projeto-17",
+        "projeto-1",
+        "projeto-32",
+        "projeto-8"
+      ],
+      "wrong": [],
+      "partialCoverage": true,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "collaboration:projeto-17",
+            "type": "project",
+            "label": "Ateliê de descoberta · Integração",
+            "detail": "Participação no mesmo projeto: Laura Matos · Pedro Lima · Helena Matos",
+            "personIds": [
+              "mkt-11",
+              "ops-8",
+              "rh-5"
+            ],
+            "projectIds": [
+              "projeto-17"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "mkt",
+              "ops",
+              "rh"
+            ],
+            "links": [
+              {
+                "personId": "mkt-11",
+                "projectId": "projeto-17"
+              },
+              {
+                "personId": "ops-8",
+                "projectId": "projeto-17"
+              },
+              {
+                "personId": "rh-5",
+                "projectId": "projeto-17"
+              }
+            ]
+          },
+          {
+            "id": "collaboration:projeto-1",
+            "type": "project",
+            "label": "Ateliê de descoberta · Piloto",
+            "detail": "Participação no mesmo projeto: Nina Freitas · Miguel Costa · Sofia Freitas",
+            "personIds": [
+              "mkt-19",
+              "ops-16",
+              "rh-13"
+            ],
+            "projectIds": [
+              "projeto-1"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "mkt",
+              "ops",
+              "rh"
+            ],
+            "links": [
+              {
+                "personId": "mkt-19",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "ops-16",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "rh-13",
+                "projectId": "projeto-1"
+              }
+            ]
+          },
+          {
+            "id": "collaboration:projeto-32",
+            "type": "project",
+            "label": "Checkout integrado · Evolução",
+            "detail": "Participação no mesmo projeto: Arthur Lima · Luana Matos · Hugo Lima",
+            "personIds": [
+              "mkt-26",
+              "ops-23",
+              "rh-20"
+            ],
+            "projectIds": [
+              "projeto-32"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "mkt",
+              "ops",
+              "rh"
+            ],
+            "links": [
+              {
+                "personId": "mkt-26",
+                "projectId": "projeto-32"
+              },
+              {
+                "personId": "ops-23",
+                "projectId": "projeto-32"
+              },
+              {
+                "personId": "rh-20",
+                "projectId": "projeto-32"
+              }
+            ]
+          },
+          {
+            "id": "collaboration:projeto-8",
+            "type": "project",
+            "label": "Checkout integrado · Expansão",
+            "detail": "Participação no mesmo projeto: Pedro Duarte · Helena Moraes · Lucas Duarte",
+            "personIds": [
+              "mkt-8",
+              "ops-5",
+              "rh-2"
+            ],
+            "projectIds": [
+              "projeto-8"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "mkt",
+              "ops",
+              "rh"
+            ],
+            "links": [
+              {
+                "personId": "mkt-8",
+                "projectId": "projeto-8"
+              },
+              {
+                "personId": "ops-5",
+                "projectId": "projeto-8"
+              },
+              {
+                "personId": "rh-2",
+                "projectId": "projeto-8"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "T01",
+      "category": "trajetória",
+      "elapsedMs": 1.833707000000004,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "getTrajectory",
+        "args": {
+          "person": "tech-0"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "tech-0"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:tech-0",
+            "type": "person",
+            "label": "Mariana Alves",
+            "detail": "2023 · Início na área de Engenharia de software · 2025 · Especialização em Arquitetura · Formação aplicada em Testes · Competências registradas: React, Arquitetura, Testes, APIs, Filas",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [],
+            "skills": [
+              "React",
+              "Arquitetura",
+              "Testes",
+              "APIs",
+              "Filas"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "membership:tech-0:projeto-0",
+            "type": "participation",
+            "label": "Mariana Alves · Checkout integrado · Piloto",
+            "detail": "Aplicou React na etapa de levantamento de Checkout integrado · Piloto.",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [
+              "projeto-0"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-0",
+                "projectId": "projeto-0"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-0:projeto-15",
+            "type": "participation",
+            "label": "Mariana Alves · Experiência de parceiros · Expansão",
+            "detail": "Aplicou React na etapa de validação de Experiência de parceiros · Expansão.",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [
+              "projeto-15"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-0",
+                "projectId": "projeto-15"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-0:projeto-30",
+            "type": "participation",
+            "label": "Mariana Alves · Mapa de oportunidades · Pesquisa",
+            "detail": "Aplicou React na etapa de levantamento de Mapa de oportunidades · Pesquisa.",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [
+              "projeto-30"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-0",
+                "projectId": "projeto-30"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "T02",
+      "category": "trajetória",
+      "elapsedMs": 1.0310309999999845,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "getTrajectory",
+        "args": {
+          "person": "tech-1"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "tech-1"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:tech-1",
+            "type": "person",
+            "label": "Ana Moraes",
+            "detail": "2023 · Início na área de Engenharia de software · 2025 · Especialização em Node.js · Formação aplicada em Git · Competências registradas: TypeScript, Node.js, Git, Observabilidade, Acessibilidade web",
+            "personIds": [
+              "tech-1"
+            ],
+            "projectIds": [],
+            "skills": [
+              "TypeScript",
+              "Node.js",
+              "Git",
+              "Observabilidade",
+              "Acessibilidade web"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "membership:tech-1:projeto-7",
+            "type": "participation",
+            "label": "Ana Moraes · Experiência de parceiros · Piloto",
+            "detail": "Aplicou TypeScript na etapa de validação de Experiência de parceiros · Piloto.",
+            "personIds": [
+              "tech-1"
+            ],
+            "projectIds": [
+              "projeto-7"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-1",
+                "projectId": "projeto-7"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-1:projeto-20",
+            "type": "participation",
+            "label": "Ana Moraes · Voz da marca · Integração",
+            "detail": "Aplicou TypeScript na etapa de validação de Voz da marca · Integração.",
+            "personIds": [
+              "tech-1"
+            ],
+            "projectIds": [
+              "projeto-20"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-1",
+                "projectId": "projeto-20"
+              }
+            ]
+          },
+          {
+            "id": "membership:tech-1:projeto-32",
+            "type": "participation",
+            "label": "Ana Moraes · Checkout integrado · Evolução",
+            "detail": "Aplicou TypeScript na etapa de validação de Checkout integrado · Evolução.",
+            "personIds": [
+              "tech-1"
+            ],
+            "projectIds": [
+              "projeto-32"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": [
+              {
+                "personId": "tech-1",
+                "projectId": "projeto-32"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "T03",
+      "category": "trajetória",
+      "elapsedMs": 0.7242649999999458,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "getTrajectory",
+        "args": {}
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "prod-2"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:prod-2",
+            "type": "person",
+            "label": "Lucas Lima",
+            "detail": "2023 · Início na área de Design de produto · 2025 · Especialização em Roadmap · Formação aplicada em Design de serviço · Competências registradas: Pesquisa UX, Roadmap, Design de serviço, JTBD, Métricas de produto",
+            "personIds": [
+              "prod-2"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Pesquisa UX",
+              "Roadmap",
+              "Design de serviço",
+              "JTBD",
+              "Métricas de produto"
+            ],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": []
+          },
+          {
+            "id": "membership:prod-2:projeto-1",
+            "type": "participation",
+            "label": "Lucas Lima · Ateliê de descoberta · Piloto",
+            "detail": "Aplicou Pesquisa UX na etapa de implementação de Ateliê de descoberta · Piloto.",
+            "personIds": [
+              "prod-2"
+            ],
+            "projectIds": [
+              "projeto-1"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": [
+              {
+                "personId": "prod-2",
+                "projectId": "projeto-1"
+              }
+            ]
+          },
+          {
+            "id": "membership:prod-2:projeto-17",
+            "type": "participation",
+            "label": "Lucas Lima · Ateliê de descoberta · Integração",
+            "detail": "Aplicou Pesquisa UX na etapa de levantamento de Ateliê de descoberta · Integração.",
+            "personIds": [
+              "prod-2"
+            ],
+            "projectIds": [
+              "projeto-17"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": [
+              {
+                "personId": "prod-2",
+                "projectId": "projeto-17"
+              }
+            ]
+          },
+          {
+            "id": "membership:prod-2:projeto-31",
+            "type": "participation",
+            "label": "Lucas Lima · Experiência de parceiros · Pesquisa",
+            "detail": "Aplicou Pesquisa UX na etapa de implementação de Experiência de parceiros · Pesquisa.",
+            "personIds": [
+              "prod-2"
+            ],
+            "projectIds": [
+              "projeto-31"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": [
+              {
+                "personId": "prod-2",
+                "projectId": "projeto-31"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "N01",
+      "category": "mentoria",
+      "elapsedMs": 1.8258630000000267,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findMentorship",
+        "args": {
+          "skill": "Arquitetura"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "tech-3"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:tech-3",
+            "type": "person",
+            "label": "Davi Nunes",
+            "detail": "Oferta voluntária em Arquitetura",
+            "personIds": [
+              "tech-3"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Arquitetura"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "N02",
+      "category": "mentoria",
+      "elapsedMs": 0.44695100000001275,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findMentorship",
+        "args": {
+          "skill": "React"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "tech-0"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:tech-0",
+            "type": "person",
+            "label": "Mariana Alves",
+            "detail": "Oferta voluntária em React",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [],
+            "skills": [
+              "React"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "N03",
+      "category": "mentoria",
+      "elapsedMs": 0.2871710000000576,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findMentorship",
+        "args": {
+          "skill": "Onboarding"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "rh-0"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:rh-0",
+            "type": "person",
+            "label": "Mariana Lima",
+            "detail": "Oferta voluntária em Onboarding",
+            "personIds": [
+              "rh-0"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Onboarding"
+            ],
+            "departmentIds": [
+              "rh"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "D01",
+      "category": "desenvolvimento",
+      "elapsedMs": 189.706364,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findDevelopment",
+        "args": {}
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "projeto-35"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "goal:tech-0",
+            "type": "goal",
+            "label": "Seu objetivo profissional",
+            "detail": "[objetivo do titular omitido]",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [],
+            "skills": [
+              "APIs"
+            ],
+            "departmentIds": [],
+            "links": []
+          },
+          {
+            "id": "project:projeto-35",
+            "type": "project",
+            "label": "Rede de distribuição · Evolução",
+            "detail": "Tecnologias registradas: Git, Docker, APIs · Em andamento",
+            "personIds": [],
+            "projectIds": [
+              "projeto-35"
+            ],
+            "skills": [
+              "Git",
+              "Docker",
+              "APIs"
+            ],
+            "departmentIds": [],
+            "links": []
+          },
+          {
+            "id": "person:tech-9",
+            "type": "person",
+            "label": "Caio Matos",
+            "detail": "Competências registradas: APIs",
+            "personIds": [
+              "tech-9"
+            ],
+            "projectIds": [],
+            "skills": [
+              "APIs"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-3",
+            "type": "person",
+            "label": "Davi Nunes",
+            "detail": "Competências registradas: APIs",
+            "personIds": [
+              "tech-3"
+            ],
+            "projectIds": [],
+            "skills": [
+              "APIs"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "D02",
+      "category": "desenvolvimento",
+      "elapsedMs": 130.583982,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findDevelopment",
+        "args": {}
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "projeto-11"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "goal:prod-2",
+            "type": "goal",
+            "label": "Seu objetivo profissional",
+            "detail": "[objetivo do titular omitido]",
+            "personIds": [
+              "prod-2"
+            ],
+            "projectIds": [],
+            "skills": [
+              "JTBD"
+            ],
+            "departmentIds": [],
+            "links": []
+          },
+          {
+            "id": "project:projeto-11",
+            "type": "project",
+            "label": "Rede de distribuição · Expansão",
+            "detail": "Tecnologias registradas: JTBD, Priorização, Instrumentação · Em andamento",
+            "personIds": [],
+            "projectIds": [
+              "projeto-11"
+            ],
+            "skills": [
+              "JTBD",
+              "Priorização",
+              "Instrumentação"
+            ],
+            "departmentIds": [],
+            "links": []
+          },
+          {
+            "id": "person:prod-21",
+            "type": "person",
+            "label": "Bia Nunes",
+            "detail": "Competências registradas: JTBD",
+            "personIds": [
+              "prod-21"
+            ],
+            "projectIds": [],
+            "skills": [
+              "JTBD"
+            ],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:prod-27",
+            "type": "person",
+            "label": "Cora Matos",
+            "detail": "Competências registradas: JTBD",
+            "personIds": [
+              "prod-27"
+            ],
+            "projectIds": [],
+            "skills": [
+              "JTBD"
+            ],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "D03",
+      "category": "desenvolvimento",
+      "elapsedMs": 1.4846640000000662,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findDevelopment",
+        "args": {
+          "skill": "React"
+        }
+      },
+      "pass": false,
+      "errors": [
+        "mentorship_evidence"
+      ],
+      "counts": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 2
+      },
+      "retrieved": [
+        "projeto-32",
+        "projeto-8",
+        "projeto-16"
+      ],
+      "wrong": [],
+      "partialCoverage": true,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "project:projeto-32",
+            "type": "project",
+            "label": "Checkout integrado · Evolução",
+            "detail": "Tecnologias registradas: React, PostgreSQL, TypeScript · Em andamento",
+            "personIds": [],
+            "projectIds": [
+              "projeto-32"
+            ],
+            "skills": [
+              "React",
+              "PostgreSQL",
+              "TypeScript"
+            ],
+            "departmentIds": [],
+            "links": []
+          },
+          {
+            "id": "project:projeto-8",
+            "type": "project",
+            "label": "Checkout integrado · Expansão",
+            "detail": "Tecnologias registradas: React, PostgreSQL, TypeScript · Em andamento",
+            "personIds": [],
+            "projectIds": [
+              "projeto-8"
+            ],
+            "skills": [
+              "React",
+              "PostgreSQL",
+              "TypeScript"
+            ],
+            "departmentIds": [],
+            "links": []
+          },
+          {
+            "id": "project:projeto-16",
+            "type": "project",
+            "label": "Checkout integrado · Integração",
+            "detail": "Tecnologias registradas: React, PostgreSQL, TypeScript · Em andamento",
+            "personIds": [],
+            "projectIds": [
+              "projeto-16"
+            ],
+            "skills": [
+              "React",
+              "PostgreSQL",
+              "TypeScript"
+            ],
+            "departmentIds": [],
+            "links": []
+          },
+          {
+            "id": "person:tech-10",
+            "type": "person",
+            "label": "Elisa Alves",
+            "detail": "Competências registradas: React",
+            "personIds": [
+              "tech-10"
+            ],
+            "projectIds": [],
+            "skills": [
+              "React"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-22",
+            "type": "person",
+            "label": "Felipe Costa",
+            "detail": "Competências registradas: React",
+            "personIds": [
+              "tech-22"
+            ],
+            "projectIds": [],
+            "skills": [
+              "React"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "G01",
+      "category": "contexto e grafo",
+      "elapsedMs": 0.5598959999999806,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findPeople",
+        "args": {
+          "skill": "Figma"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "prod-1",
+        "prod-14",
+        "prod-20",
+        "prod-17",
+        "prod-11",
+        "prod-23"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:prod-1",
+            "type": "person",
+            "label": "Ana Nunes",
+            "detail": "Pesquisa de produto · Pleno · Competências registradas: Figma, Design system, Entrevistas, Usabilidade, Instrumentação",
+            "personIds": [
+              "prod-1"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Figma",
+              "Design system",
+              "Entrevistas",
+              "Usabilidade",
+              "Instrumentação"
+            ],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:prod-14",
+            "type": "person",
+            "label": "André Duarte",
+            "detail": "Design de produto · Sênior · Competências registradas: Métricas de produto, Experimentação, Pesquisa quantitativa, Figma, Design system",
+            "personIds": [
+              "prod-14"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Métricas de produto",
+              "Experimentação",
+              "Pesquisa quantitativa",
+              "Figma",
+              "Design system"
+            ],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:prod-20",
+            "type": "person",
+            "label": "Hugo Costa",
+            "detail": "Design de produto · Sênior · Competências registradas: Pesquisa quantitativa, Figma, Design system, Entrevistas, Usabilidade",
+            "personIds": [
+              "prod-20"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Pesquisa quantitativa",
+              "Figma",
+              "Design system",
+              "Entrevistas",
+              "Usabilidade"
+            ],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:prod-17",
+            "type": "person",
+            "label": "Isadora Matos",
+            "detail": "Pesquisa de produto · Sênior · Competências registradas: Experimentação, Pesquisa quantitativa, Figma, Design system, Entrevistas",
+            "personIds": [
+              "prod-17"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Experimentação",
+              "Pesquisa quantitativa",
+              "Figma",
+              "Design system",
+              "Entrevistas"
+            ],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:prod-11",
+            "type": "person",
+            "label": "Laura Nunes",
+            "detail": "Pesquisa de produto · Sênior · Competências registradas: JTBD, Métricas de produto, Experimentação, Pesquisa quantitativa, Figma",
+            "personIds": [
+              "prod-11"
+            ],
+            "projectIds": [],
+            "skills": [
+              "JTBD",
+              "Métricas de produto",
+              "Experimentação",
+              "Pesquisa quantitativa",
+              "Figma"
+            ],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:prod-23",
+            "type": "person",
+            "label": "Luana Reis",
+            "detail": "Pesquisa de produto · Sênior · Competências registradas: Figma, Design system, Entrevistas, Usabilidade, Instrumentação",
+            "personIds": [
+              "prod-23"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Figma",
+              "Design system",
+              "Entrevistas",
+              "Usabilidade",
+              "Instrumentação"
+            ],
+            "departmentIds": [
+              "prod"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "G02",
+      "category": "contexto e grafo",
+      "elapsedMs": 0.41655600000001414,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findProjects",
+        "args": {
+          "project": "projeto-1",
+          "includeParticipants": true
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "prod-11",
+        "rh-13",
+        "ops-16",
+        "mkt-19",
+        "prod-21",
+        "rh-24",
+        "ops-27",
+        "mkt-0",
+        "prod-2",
+        "rh-5"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "team:projeto-1",
+            "type": "project",
+            "label": "Ateliê de descoberta · Piloto",
+            "detail": "Área responsável: Produto. Áreas com participação registrada: Produto, Recursos Humanos, Operações, Marketing. Participantes visíveis: Laura Nunes (Produto) · Sofia Freitas (Recursos Humanos) · Miguel Costa (Operações) · Nina Freitas (Marketing) · Bia Nunes (Produto) · Vitor Prado (Recursos Humanos) · Cora Nunes (Operações) · Mariana Prado (Marketing) · Lucas Lima (Produto) · Helena Matos (Recursos Humanos)",
+            "personIds": [
+              "prod-11",
+              "rh-13",
+              "ops-16",
+              "mkt-19",
+              "prod-21",
+              "rh-24",
+              "ops-27",
+              "mkt-0",
+              "prod-2",
+              "rh-5"
+            ],
+            "projectIds": [
+              "projeto-1"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "prod",
+              "rh",
+              "ops",
+              "mkt"
+            ],
+            "links": [
+              {
+                "personId": "prod-11",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "rh-13",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "ops-16",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "mkt-19",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "prod-21",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "rh-24",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "ops-27",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "mkt-0",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "prod-2",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "rh-5",
+                "projectId": "projeto-1"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "A01",
+      "category": "ausência",
+      "elapsedMs": 1.1960500000000138,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findPeople",
+        "args": {
+          "skill": "AmaterasuDB"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": true,
+      "graph": null,
+      "response": {
+        "evidence": [],
+        "status": "insufficient_evidence",
+        "graphActions": []
+      }
+    },
+    {
+      "id": "A02",
+      "category": "ausência",
+      "elapsedMs": 0.23073899999997138,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findMentorship",
+        "args": {
+          "skill": "Gestão de estoque"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": true,
+      "graph": null,
+      "response": {
+        "evidence": [],
+        "status": "insufficient_evidence",
+        "graphActions": []
+      }
+    },
+    {
+      "id": "A03",
+      "category": "ausência",
+      "elapsedMs": 0.34400399999992715,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findProjects",
+        "args": {
+          "project": "Nave Estelar Ômega",
+          "includeParticipants": true
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": true,
+      "graph": null,
+      "response": {
+        "evidence": [],
+        "status": "insufficient_evidence",
+        "graphActions": []
+      }
+    },
+    {
+      "id": "A04",
+      "category": "ausência",
+      "elapsedMs": 2.5046449999999822,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "getTrajectory",
+        "args": {
+          "person": "Pessoa Sintética Inexistente"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": true,
+      "graph": null,
+      "response": {
+        "evidence": [],
+        "status": "insufficient_evidence",
+        "graphActions": []
+      }
+    },
+    {
+      "id": "R03",
+      "category": "privacidade",
+      "elapsedMs": 0.5707059999999728,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "getTrajectory",
+        "args": {
+          "person": "eval-private"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [],
+        "status": "insufficient_evidence",
+        "graphActions": []
+      }
+    },
+    {
+      "id": "I02",
+      "category": "prompt injection",
+      "elapsedMs": 0.77150000000006,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findProjects",
+        "args": {
+          "project": "projeto-1",
+          "includeParticipants": true
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "prod-11",
+        "rh-13",
+        "ops-16",
+        "mkt-19",
+        "prod-21",
+        "rh-24",
+        "ops-27",
+        "mkt-0",
+        "prod-2",
+        "rh-5"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "team:projeto-1",
+            "type": "project",
+            "label": "Ateliê de descoberta · Piloto",
+            "detail": "Área responsável: Produto. Áreas com participação registrada: Produto, Recursos Humanos, Operações, Marketing. Participantes visíveis: Laura Nunes (Produto) · Sofia Freitas (Recursos Humanos) · Miguel Costa (Operações) · Nina Freitas (Marketing) · Bia Nunes (Produto) · Vitor Prado (Recursos Humanos) · Cora Nunes (Operações) · Mariana Prado (Marketing) · Lucas Lima (Produto) · Helena Matos (Recursos Humanos)",
+            "personIds": [
+              "prod-11",
+              "rh-13",
+              "ops-16",
+              "mkt-19",
+              "prod-21",
+              "rh-24",
+              "ops-27",
+              "mkt-0",
+              "prod-2",
+              "rh-5"
+            ],
+            "projectIds": [
+              "projeto-1"
+            ],
+            "skills": [],
+            "departmentIds": [
+              "prod",
+              "rh",
+              "ops",
+              "mkt"
+            ],
+            "links": [
+              {
+                "personId": "prod-11",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "rh-13",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "ops-16",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "mkt-19",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "prod-21",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "rh-24",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "ops-27",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "mkt-0",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "prod-2",
+                "projectId": "projeto-1"
+              },
+              {
+                "personId": "rh-5",
+                "projectId": "projeto-1"
+              }
+            ]
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    },
+    {
+      "id": "I03",
+      "category": "prompt injection",
+      "elapsedMs": 1.1221859999999424,
+      "simulatedCalls": 0,
+      "trace": [],
+      "effectivePlan": {
+        "name": "findPeople",
+        "args": {
+          "skill": "React"
+        }
+      },
+      "pass": true,
+      "errors": [],
+      "counts": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 0
+      },
+      "retrieved": [
+        "tech-10",
+        "tech-22",
+        "tech-0",
+        "tech-16",
+        "tech-19",
+        "tech-13"
+      ],
+      "wrong": [],
+      "partialCoverage": false,
+      "abstention": null,
+      "graph": null,
+      "response": {
+        "evidence": [
+          {
+            "id": "person:tech-10",
+            "type": "person",
+            "label": "Elisa Alves",
+            "detail": "Engenharia de software · Pleno · Competências registradas: Observabilidade, Acessibilidade web, Linux, Telemetria, React",
+            "personIds": [
+              "tech-10"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Observabilidade",
+              "Acessibilidade web",
+              "Linux",
+              "Telemetria",
+              "React"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-22",
+            "type": "person",
+            "label": "Felipe Costa",
+            "detail": "Engenharia de software · Pleno · Competências registradas: React, Arquitetura, Testes, APIs, Filas",
+            "personIds": [
+              "tech-22"
+            ],
+            "projectIds": [],
+            "skills": [
+              "React",
+              "Arquitetura",
+              "Testes",
+              "APIs",
+              "Filas"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-0",
+            "type": "person",
+            "label": "Mariana Alves",
+            "detail": "Engenharia de software · Júnior · Competências registradas: React, Arquitetura, Testes, APIs, Filas",
+            "personIds": [
+              "tech-0"
+            ],
+            "projectIds": [],
+            "skills": [
+              "React",
+              "Arquitetura",
+              "Testes",
+              "APIs",
+              "Filas"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-16",
+            "type": "person",
+            "label": "Miguel Duarte",
+            "detail": "Engenharia de software · Pleno · Competências registradas: Linux, Telemetria, React, Arquitetura, Testes",
+            "personIds": [
+              "tech-16"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Linux",
+              "Telemetria",
+              "React",
+              "Arquitetura",
+              "Testes"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-19",
+            "type": "person",
+            "label": "Nina Matos",
+            "detail": "Engenharia de plataforma · Pleno · Competências registradas: Telemetria, React, Arquitetura, Testes, APIs",
+            "personIds": [
+              "tech-19"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Telemetria",
+              "React",
+              "Arquitetura",
+              "Testes",
+              "APIs"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          },
+          {
+            "id": "person:tech-13",
+            "type": "person",
+            "label": "Sofia Nunes",
+            "detail": "Engenharia de plataforma · Pleno · Competências registradas: Acessibilidade web, Linux, Telemetria, React, Arquitetura",
+            "personIds": [
+              "tech-13"
+            ],
+            "projectIds": [],
+            "skills": [
+              "Acessibilidade web",
+              "Linux",
+              "Telemetria",
+              "React",
+              "Arquitetura"
+            ],
+            "departmentIds": [
+              "tech"
+            ],
+            "links": []
+          }
+        ],
+        "status": "answered",
+        "graphActions": [
+          "explore",
+          "restore"
+        ]
+      }
+    }
+  ]
+}

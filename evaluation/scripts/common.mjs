@@ -1,5 +1,4 @@
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { arch, platform } from 'node:os';
 import { makeDirectory } from '../../apps/api/prisma/directory.ts';
@@ -14,17 +13,14 @@ if (oracle.casesSha256 !== digest(read('../dataset/cases.json')) ||
     oracle.catalogSha256 !== digest(JSON.stringify(synthetic) + '\n')) {
   throw new Error('Catálogo ou casos divergem do gabarito versionado.');
 }
-const root = new URL('../../', import.meta.url);
-const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 export function metadata(group, configuration) {
-  const immutablePaths = ['apps', 'packages', 'pnpm-lock.yaml'];
-  if (git('diff', oracle.implementationCommit, '--', ...immutablePaths) ||
-      git('ls-files', '--others', '--exclude-standard', '--', ...immutablePaths)) {
-    throw new Error('Árvore de implementação diferente da revisão avaliada.');
+  const datasetCommit = process.env.YG_EVAL_DATASET_COMMIT;
+  if (!/^[a-f0-9]{40}$/.test(datasetCommit ?? '')) {
+    throw new Error('Execute via evaluation/scripts/run.sh para registrar a procedência Git.');
   }
   return {
     dateUtc: new Date().toISOString(), implementationCommit: oracle.implementationCommit,
-    datasetCommit: git('log', '-1', '--format=%H', '--', 'evaluation/dataset'),
+    datasetCommit,
     caseSha256: oracle.casesSha256, catalogSha256: oracle.catalogSha256,
     node: process.version, environment: platform() + '/' + arch(), group, configuration,
   };
@@ -100,13 +96,16 @@ export function inspect(caseRow, response, previous) {
     'foreign_goal', 'inconsistent_link', 'different_graph_follow_up', 'graph_actions'].includes(name) ||
     name.startsWith('highlight_') || name.startsWith('unknown_') || name.startsWith('missing_highlight_'));
   const graphTotal = response.graphActions?.length ?? 0;
+  const explore = Number(response.graphActions?.includes('explore') ?? false);
+  const restore = Number(response.graphActions?.includes('restore') ?? false);
   return {
     pass: errors.length === 0, errors: unique(errors),
     counts: target.entity ? { tp, fp: wrong.length, fn } : null, retrieved, wrong,
     partialCoverage: target.entity && fn > 0 && !expected.complete,
     abstention: expected.status === 'insufficient_evidence' && caseRow.category === 'ausência'
       ? response.status === 'insufficient_evidence' && rows.length === 0 && graphTotal === 0 : null,
-    graph: response.highlights ? { valid: graphErrors ? 0 : graphTotal, total: graphTotal } : null,
+    graph: response.highlights ? { valid: graphErrors ? 0 : explore, total: explore,
+      restore: { valid: expected.graphActions.includes('restore') ? restore : 0, total: restore } } : null,
   };
 }
 export function publishResponse(response) {

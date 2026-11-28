@@ -1,0 +1,811 @@
+{
+  "tools": {
+    "cases": 35,
+    "comparisonSets": 35,
+    "exampleCasesWithPartialCoverage": 6,
+    "counts": {
+      "tp": 132,
+      "fp": 2,
+      "fn": 87
+    },
+    "micro": {
+      "precision": {
+        "numerator": 132,
+        "denominator": 134,
+        "value": 0.9850746268656716
+      },
+      "recall": {
+        "numerator": 132,
+        "denominator": 219,
+        "value": 0.6027397260273972
+      },
+      "f1": {
+        "numerator": 264,
+        "denominator": 353,
+        "value": 0.7478753541076487
+      }
+    },
+    "macro": {
+      "precision": {
+        "numerator": 29.714285714285715,
+        "denominator": 30,
+        "value": 0.9904761904761905
+      },
+      "recall": {
+        "numerator": 26.303413253413254,
+        "denominator": 30,
+        "value": 0.8767804417804418
+      },
+      "f1": {
+        "numerator": 26.941121351766512,
+        "denominator": 30,
+        "value": 0.8980373783922171
+      }
+    },
+    "taskSuccess": {
+      "numerator": 33,
+      "denominator": 35,
+      "value": 0.9428571428571428
+    },
+    "correctAbstention": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0
+    },
+    "graphActionValidity": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+    },
+    "restoreContractValidity": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+    },
+    "latencyMs": {
+      "n": 35,
+      "mean": 11.622692885714295,
+      "median": 1.2812650000000758,
+      "sample_sd": 37.931515839848714,
+      "min": 0.23073899999997138,
+      "max": 189.706364,
+      "range": 189.47562500000004,
+      "p95_nearest_rank": 130.583982
+    },
+    "directoryMs": {
+      "n": 0
+    },
+    "providerLatencyMs": {
+      "n": 0
+    },
+    "externalCalls": 0,
+    "simulatedCalls": 0,
+    "usage": {
+      "inputTokens": {
+        "observations": 0,
+        "total": null
+      },
+      "outputTokens": {
+        "observations": 0,
+        "total": null
+      },
+      "reasoningTokens": {
+        "observations": 0,
+        "total": null
+      },
+      "totalTokens": {
+        "observations": 0,
+        "total": null
+      }
+    },
+    "failedTasks": {
+      "M02": [
+        "irrelevant_ids"
+      ],
+      "D03": [
+        "mentorship_evidence"
+      ]
+    },
+    "rateLimited": 0,
+    "taskSuccessSensitivityWithoutD03": {
+      "numerator": 33,
+      "denominator": 34,
+      "value": 0.9705882352941176
+    }
+  },
+  "demo": {
+    "cases": 40,
+    "comparisonSets": 36,
+    "exampleCasesWithPartialCoverage": 6,
+    "counts": {
+      "tp": 136,
+      "fp": 11,
+      "fn": 93
+    },
+    "micro": {
+      "precision": {
+        "numerator": 136,
+        "denominator": 147,
+        "value": 0.9251700680272109
+      },
+      "recall": {
+        "numerator": 136,
+        "denominator": 229,
+        "value": 0.5938864628820961
+      },
+      "f1": {
+        "numerator": 272,
+        "denominator": 376,
+        "value": 0.723404255319149
+      }
+    },
+    "macro": {
+      "precision": {
+        "numerator": 27.847619047619048,
+        "denominator": 30,
+        "value": 0.9282539682539682
+      },
+      "recall": {
+        "numerator": 25.953413253413252,
+        "denominator": 31,
+        "value": 0.837206879142363
+      },
+      "f1": {
+        "numerator": 25.704607865253028,
+        "denominator": 31,
+        "value": 0.8291808988791299
+      }
+    },
+    "taskSuccess": {
+      "numerator": 34,
+      "denominator": 40,
+      "value": 0.85
+    },
+    "correctAbstention": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0
+    },
+    "graphActionValidity": {
+      "numerator": 27,
+      "denominator": 32,
+      "value": 0.84375
+    },
+    "restoreContractValidity": {
+      "numerator": 31,
+      "denominator": 32,
+      "value": 0.96875
+    },
+    "latencyMs": {
+      "n": 40,
+      "mean": 7.86424715,
+      "median": 1.520864999999958,
+      "sample_sd": 25.46445946147774,
+      "min": 0.2504950000000008,
+      "max": 150.76267700000005,
+      "range": 150.51218200000005,
+      "p95_nearest_rank": 20.652945999999986
+    },
+    "directoryMs": {
+      "n": 0
+    },
+    "providerLatencyMs": {
+      "n": 0
+    },
+    "externalCalls": 0,
+    "simulatedCalls": 0,
+    "usage": {
+      "inputTokens": {
+        "observations": 0,
+        "total": null
+      },
+      "outputTokens": {
+        "observations": 0,
+        "total": null
+      },
+      "reasoningTokens": {
+        "observations": 0,
+        "total": null
+      },
+      "totalTokens": {
+        "observations": 0,
+        "total": null
+      }
+    },
+    "failedTasks": {
+      "M01": [
+        "irrelevant_ids"
+      ],
+      "M02": [
+        "irrelevant_ids"
+      ],
+      "M04": [
+        "irrelevant_ids"
+      ],
+      "P04": [
+        "irrelevant_ids",
+        "coverage",
+        "contribution_detail"
+      ],
+      "D03": [
+        "coverage"
+      ],
+      "R02": [
+        "status",
+        "unexpected_evidence",
+        "graph_actions"
+      ]
+    },
+    "rateLimited": 0,
+    "taskSuccessSensitivityWithoutD03": {
+      "numerator": 34,
+      "denominator": 39,
+      "value": 0.8717948717948718
+    },
+    "deliberatelyLocalCareer": {
+      "cases": 2,
+      "comparisonSets": 2,
+      "exampleCasesWithPartialCoverage": 0,
+      "counts": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "micro": {
+        "precision": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0
+        },
+        "recall": {
+          "numerator": 2,
+          "denominator": 2,
+          "value": 1.0
+        },
+        "f1": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1.0
+        }
+      },
+      "macro": {
+        "precision": {
+          "numerator": 2.0,
+          "denominator": 2,
+          "value": 1.0
+        },
+        "recall": {
+          "numerator": 2.0,
+          "denominator": 2,
+          "value": 1.0
+        },
+        "f1": {
+          "numerator": 2.0,
+          "denominator": 2,
+          "value": 1.0
+        }
+      },
+      "taskSuccess": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0
+      },
+      "correctAbstention": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "graphActionValidity": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0
+      },
+      "restoreContractValidity": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0
+      },
+      "latencyMs": {
+        "n": 2,
+        "mean": 108.24923900000005,
+        "median": 108.24923900000005,
+        "sample_sd": 60.123080602707724,
+        "min": 65.73580100000004,
+        "max": 150.76267700000005,
+        "range": 85.02687600000002,
+        "p95_nearest_rank": 150.76267700000005
+      },
+      "directoryMs": {
+        "n": 0
+      },
+      "providerLatencyMs": {
+        "n": 0
+      },
+      "externalCalls": 0,
+      "simulatedCalls": 0,
+      "usage": {
+        "inputTokens": {
+          "observations": 0,
+          "total": null
+        },
+        "outputTokens": {
+          "observations": 0,
+          "total": null
+        },
+        "reasoningTokens": {
+          "observations": 0,
+          "total": null
+        },
+        "totalTokens": {
+          "observations": 0,
+          "total": null
+        }
+      },
+      "failedTasks": {},
+      "rateLimited": 0,
+      "taskSuccessSensitivityWithoutD03": {
+        "numerator": 2,
+        "denominator": 2,
+        "value": 1.0
+      }
+    }
+  },
+  "mock": {
+    "cases": 40,
+    "comparisonSets": 35,
+    "exampleCasesWithPartialCoverage": 6,
+    "counts": {
+      "tp": 135,
+      "fp": 9,
+      "fn": 88
+    },
+    "micro": {
+      "precision": {
+        "numerator": 135,
+        "denominator": 144,
+        "value": 0.9375
+      },
+      "recall": {
+        "numerator": 135,
+        "denominator": 223,
+        "value": 0.6053811659192825
+      },
+      "f1": {
+        "numerator": 270,
+        "denominator": 367,
+        "value": 0.7356948228882834
+      }
+    },
+    "macro": {
+      "precision": {
+        "numerator": 29.014285714285716,
+        "denominator": 30,
+        "value": 0.9671428571428572
+      },
+      "recall": {
+        "numerator": 26.257958707958707,
+        "denominator": 30,
+        "value": 0.8752652902652902
+      },
+      "f1": {
+        "numerator": 26.355347985347986,
+        "denominator": 30,
+        "value": 0.8785115995115995
+      }
+    },
+    "taskSuccess": {
+      "numerator": 36,
+      "denominator": 40,
+      "value": 0.9
+    },
+    "correctAbstention": {
+      "numerator": 4,
+      "denominator": 4,
+      "value": 1.0
+    },
+    "graphActionValidity": {
+      "numerator": 28,
+      "denominator": 31,
+      "value": 0.9032258064516129
+    },
+    "restoreContractValidity": {
+      "numerator": 30,
+      "denominator": 31,
+      "value": 0.967741935483871
+    },
+    "latencyMs": {
+      "n": 40,
+      "mean": 10.518913099999999,
+      "median": 1.9060690000000022,
+      "sample_sd": 30.502509597406554,
+      "min": 0.2549830000000384,
+      "max": 162.61006599999996,
+      "range": 162.35508299999992,
+      "p95_nearest_rank": 65.684528
+    },
+    "directoryMs": {
+      "n": 0
+    },
+    "providerLatencyMs": {
+      "n": 0
+    },
+    "externalCalls": 0,
+    "simulatedCalls": 54,
+    "usage": {
+      "inputTokens": {
+        "observations": 0,
+        "total": null
+      },
+      "outputTokens": {
+        "observations": 0,
+        "total": null
+      },
+      "reasoningTokens": {
+        "observations": 0,
+        "total": null
+      },
+      "totalTokens": {
+        "observations": 0,
+        "total": null
+      }
+    },
+    "failedTasks": {
+      "M01": [
+        "irrelevant_ids"
+      ],
+      "M02": [
+        "irrelevant_ids"
+      ],
+      "D03": [
+        "mentorship_evidence"
+      ],
+      "R02": [
+        "status",
+        "unexpected_evidence",
+        "graph_actions",
+        "unexpected_provider"
+      ]
+    },
+    "rateLimited": 0,
+    "taskSuccessSensitivityWithoutD03": {
+      "numerator": 36,
+      "denominator": 39,
+      "value": 0.9230769230769231
+    },
+    "providerCalled": {
+      "cases": 34,
+      "comparisonSets": 32,
+      "exampleCasesWithPartialCoverage": 6,
+      "counts": {
+        "tp": 123,
+        "fp": 9,
+        "fn": 88
+      },
+      "micro": {
+        "precision": {
+          "numerator": 123,
+          "denominator": 132,
+          "value": 0.9318181818181818
+        },
+        "recall": {
+          "numerator": 123,
+          "denominator": 211,
+          "value": 0.5829383886255924
+        },
+        "f1": {
+          "numerator": 246,
+          "denominator": 343,
+          "value": 0.717201166180758
+        }
+      },
+      "macro": {
+        "precision": {
+          "numerator": 26.014285714285716,
+          "denominator": 27,
+          "value": 0.9634920634920635
+        },
+        "recall": {
+          "numerator": 23.257958707958707,
+          "denominator": 27,
+          "value": 0.8614058780725448
+        },
+        "f1": {
+          "numerator": 23.355347985347986,
+          "denominator": 27,
+          "value": 0.8650128883462217
+        }
+      },
+      "taskSuccess": {
+        "numerator": 30,
+        "denominator": 34,
+        "value": 0.8823529411764706
+      },
+      "correctAbstention": {
+        "numerator": 4,
+        "denominator": 4,
+        "value": 1.0
+      },
+      "graphActionValidity": {
+        "numerator": 25,
+        "denominator": 28,
+        "value": 0.8928571428571429
+      },
+      "restoreContractValidity": {
+        "numerator": 27,
+        "denominator": 28,
+        "value": 0.9642857142857143
+      },
+      "latencyMs": {
+        "n": 34,
+        "mean": 5.605613088235295,
+        "median": 2.100752,
+        "sample_sd": 16.409140924371492,
+        "min": 0.7855849999999691,
+        "max": 97.64466099999999,
+        "range": 96.85907600000002,
+        "p95_nearest_rank": 11.105181000000016
+      },
+      "directoryMs": {
+        "n": 0
+      },
+      "providerLatencyMs": {
+        "n": 0
+      },
+      "externalCalls": 0,
+      "simulatedCalls": 54,
+      "usage": {
+        "inputTokens": {
+          "observations": 0,
+          "total": null
+        },
+        "outputTokens": {
+          "observations": 0,
+          "total": null
+        },
+        "reasoningTokens": {
+          "observations": 0,
+          "total": null
+        },
+        "totalTokens": {
+          "observations": 0,
+          "total": null
+        }
+      },
+      "failedTasks": {
+        "M01": [
+          "irrelevant_ids"
+        ],
+        "M02": [
+          "irrelevant_ids"
+        ],
+        "D03": [
+          "mentorship_evidence"
+        ],
+        "R02": [
+          "status",
+          "unexpected_evidence",
+          "graph_actions",
+          "unexpected_provider"
+        ]
+      },
+      "rateLimited": 0,
+      "taskSuccessSensitivityWithoutD03": {
+        "numerator": 30,
+        "denominator": 33,
+        "value": 0.9090909090909091
+      }
+    },
+    "noProvider": {
+      "cases": 6,
+      "comparisonSets": 3,
+      "exampleCasesWithPartialCoverage": 0,
+      "counts": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0
+      },
+      "micro": {
+        "precision": {
+          "numerator": 12,
+          "denominator": 12,
+          "value": 1.0
+        },
+        "recall": {
+          "numerator": 12,
+          "denominator": 12,
+          "value": 1.0
+        },
+        "f1": {
+          "numerator": 24,
+          "denominator": 24,
+          "value": 1.0
+        }
+      },
+      "macro": {
+        "precision": {
+          "numerator": 3.0,
+          "denominator": 3,
+          "value": 1.0
+        },
+        "recall": {
+          "numerator": 3.0,
+          "denominator": 3,
+          "value": 1.0
+        },
+        "f1": {
+          "numerator": 3.0,
+          "denominator": 3,
+          "value": 1.0
+        }
+      },
+      "taskSuccess": {
+        "numerator": 6,
+        "denominator": 6,
+        "value": 1.0
+      },
+      "correctAbstention": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "graphActionValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0
+      },
+      "restoreContractValidity": {
+        "numerator": 3,
+        "denominator": 3,
+        "value": 1.0
+      },
+      "latencyMs": {
+        "n": 6,
+        "mean": 38.36094649999999,
+        "median": 0.6615550000000212,
+        "sample_sd": 66.22430545151863,
+        "min": 0.2549830000000384,
+        "max": 162.61006599999996,
+        "range": 162.35508299999992,
+        "p95_nearest_rank": 162.61006599999996
+      },
+      "directoryMs": {
+        "n": 0
+      },
+      "providerLatencyMs": {
+        "n": 0
+      },
+      "externalCalls": 0,
+      "simulatedCalls": 0,
+      "usage": {
+        "inputTokens": {
+          "observations": 0,
+          "total": null
+        },
+        "outputTokens": {
+          "observations": 0,
+          "total": null
+        },
+        "reasoningTokens": {
+          "observations": 0,
+          "total": null
+        },
+        "totalTokens": {
+          "observations": 0,
+          "total": null
+        }
+      },
+      "failedTasks": {},
+      "rateLimited": 0,
+      "taskSuccessSensitivityWithoutD03": {
+        "numerator": 6,
+        "denominator": 6,
+        "value": 1.0
+      }
+    }
+  },
+  "real_initial": {
+    "cases": 0,
+    "comparisonSets": 0,
+    "exampleCasesWithPartialCoverage": 0,
+    "counts": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 0
+    },
+    "micro": {
+      "precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "f1": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      }
+    },
+    "macro": {
+      "precision": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "recall": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      },
+      "f1": {
+        "numerator": 0,
+        "denominator": 0,
+        "value": null
+      }
+    },
+    "taskSuccess": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+    },
+    "correctAbstention": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+    },
+    "graphActionValidity": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+    },
+    "restoreContractValidity": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+    },
+    "latencyMs": {
+      "n": 0
+    },
+    "directoryMs": {
+      "n": 0
+    },
+    "providerLatencyMs": {
+      "n": 0
+    },
+    "externalCalls": 0,
+    "simulatedCalls": 0,
+    "usage": {
+      "inputTokens": {
+        "observations": 0,
+        "total": null
+      },
+      "outputTokens": {
+        "observations": 0,
+        "total": null
+      },
+      "reasoningTokens": {
+        "observations": 0,
+        "total": null
+      },
+      "totalTokens": {
+        "observations": 0,
+        "total": null
+      }
+    },
+    "failedTasks": {},
+    "rateLimited": 0,
+    "taskSuccessSensitivityWithoutD03": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+    },
+    "blocker": {
+      "stage": "dns",
+      "code": "EAI_AGAIN"
+    },
+    "stopped": null
+  }
+}

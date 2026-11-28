@@ -158,7 +158,7 @@ class Catalog:
         }
         for name, rows in sources.items():
             with (directory / f'{name}.csv').open('w', encoding='utf-8', newline='') as f:
-                csv.writer(f).writerows(rows)
+                csv.writer(f, lineterminator="\n").writerows(rows)
 
 
 def main():

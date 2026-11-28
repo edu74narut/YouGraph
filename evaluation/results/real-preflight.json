@@ -1,0 +1,41 @@
+{
+  "dateUtc": "2026-11-28T16:08:42.456Z",
+  "implementationCommit": "f7de65c2085c5b81a25f92f8da3e1e4c3dfa7797",
+  "datasetCommit": "e24dfbfd050b4187376b090550cd5129df5ab915",
+  "caseSha256": "3367b77475d3c0a17b56ec0ac5ef5cf878c05eb4c1eccdfde42cf8abf53acaa8",
+  "catalogSha256": "8f2eabd53a9b27aa3abf5a6bee3bca716247cf2d1ee7c1cf3ce3caa440485989",
+  "node": "v22.23.1",
+  "environment": "linux/x64",
+  "group": "real",
+  "configuration": {
+    "model": "openai/gpt-oss-20b",
+    "phase": "--initial",
+    "scope": "HTTP local, PostgreSQL exclusivo e Groq real",
+    "maxConcurrency": 1,
+    "intervalMs": 65000,
+    "defaultRetries": 0,
+    "warmup": "S01"
+  },
+  "keyAvailable": true,
+  "selectedCases": [
+    "S01",
+    "S03",
+    "M01",
+    "M02",
+    "P01",
+    "C01",
+    "C02",
+    "T01",
+    "N01",
+    "G02",
+    "A01"
+  ],
+  "responses": [],
+  "blocker": {
+    "stage": "dns",
+    "code": "EAI_AGAIN"
+  },
+  "sampleSize": 0,
+  "providerRequestsAttempted": 0,
+  "providerResponsesReceived": 0
+}
