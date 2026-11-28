@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { careerQuestion, goalSkills } from '@yougraph/contracts';
 import { makeDirectory } from '../prisma/directory.js';
 import { answerQuery } from '../src/ai/service.js';
 import { knowledge, type Args, type ToolName } from '../src/ai/retrieval.js';
@@ -336,4 +337,22 @@ describe('colaboração interdepartamental', () => {
     ]));
     expect(own.response.highlights.departments.length).toBeGreaterThan(1);
   });
+});
+
+it('trata a intenção genérica da carreira como recuperação local, mesmo com Groq habilitada', async () => {
+  const fixture = { ...data, people: data.people.map((p) => p.id === 'tech-0'
+    ? { ...p, goal: 'Objetivo interno reservado', careerSkills: ['React', 'Git'] } : p) };
+  const plan = vi.fn(async () => ({ name: 'findKnowledge', args: { skill: 'React' } }));
+  const select = vi.fn(async () => ({ ids: [], framing: 'development' }));
+  const provider = { model: 'test', start: () => ({ tokens: 0, plan, select }) };
+  const result = await answerQuery(fixture, 'tech-0', {
+    question: careerQuestion, context: { personId: 'tech-0' }, mode: 'auto',
+  }, undefined, provider, signal);
+  expect(plan).not.toHaveBeenCalled();
+  expect(result.response.mode).toBe('demo');
+  expect(select).not.toHaveBeenCalled();
+  expect(result.response.evidence.find((row) => row.type === 'goal')).toMatchObject({
+    detail: 'Objetivo interno reservado', skills: ['React', 'Git'],
+  });
+  expect(goalSkills('Praticar C++ e React Native', ['C', 'C++', 'Git'])).toEqual(['C++']);
 });

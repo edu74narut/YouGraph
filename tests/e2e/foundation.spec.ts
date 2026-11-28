@@ -191,3 +191,71 @@ test('abre evidências de Tecnologia e Produto no mesmo grafo', async ({ page })
   await page.getByRole('button', { name: 'Restaurar universo' }).click();
   await expect(page.getByRole('heading', { name: 'Universo organizacional' })).toBeVisible();
 });
+
+test('revisa a trilha e abre o assistente sob demanda em 390 px', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let queries = 0;
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().endsWith('/api/demo/assistant')) queries++;
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explorar universo' }).click();
+  await page.getByRole('link', { name: 'Minha carreira' }).click();
+  await page.getByRole('button', { name: 'Editar objetivo' }).click();
+  const title = page.getByLabel('Título', { exact: true });
+  await expect(title).toBeFocused();
+  await title.fill('Praticar React com colegas');
+  await page.getByRole('button', { name: 'Salvar objetivo' }).click();
+  await expect(page.getByRole('heading', { name: 'Praticar React com colegas' })).toBeVisible();
+  await page.getByRole('checkbox', { name: /Aplicar o aprendizado/ }).check();
+  await expect(page.getByText('1 de 3 etapas concluídas')).toBeVisible();
+  await expect(page.getByText('33%')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('checkbox', { name: /Aplicar o aprendizado/ })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: /Mapear conhecimentos/ })).not.toBeChecked();
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.screenshot({ path: testInfo.outputPath('carreira-mobile.png'), fullPage: true });
+  const assistant = page.getByRole('button', { name: 'Explorar meu desenvolvimento com IA' });
+  await assistant.click();
+  await expect(page.getByLabel('O que você quer explorar?')).toBeFocused();
+  await expect(page.getByLabel('O que você quer explorar?')).toHaveValue(/meu objetivo profissional/);
+  expect(queries).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(assistant).toBeFocused();
+});
+
+test('encontra projetos de Marketing e edita mentoria com competências do catálogo', async ({ page }) => {
+  await page.goto('/');
+  const origin = new URL(page.url()).origin;
+  const headers = { origin };
+  const created = await page.request.post('/api/demo/register', { headers, data: {
+    name: 'Colaboradora F04.3', email: 'e2e-f043-' + Date.now() + '@example.test',
+    password: 'senha-sintetica-f043', confirmPassword: 'senha-sintetica-f043',
+    departmentId: 'tech', role: 'Engenharia',
+  } });
+  expect(created.ok()).toBe(true);
+  try {
+    await page.goto('/#/projetos');
+    await page.reload();
+    await page.getByRole('searchbox', { name: 'Buscar por nome, área responsável ou competência' }).fill('Marketing');
+    await page.getByRole('link', { name: /Marketing · / }).first().click();
+    await expect(page.getByRole('link', { name: 'Tecnologia', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Explorar no grafo' }).click();
+    await expect(page.getByRole('heading', { name: 'Grafo de evidências' })).toBeVisible();
+    await page.getByRole('link', { name: 'Minha carreira' }).click();
+    const picker = page.getByRole('group', { name: 'Competências que posso orientar' });
+    for (const name of ['React', 'Git']) {
+      await picker.getByRole('searchbox').fill(name);
+      await picker.getByRole('button', { name, exact: true }).click();
+    }
+    await page.getByRole('button', { name: 'Salvar disponibilidade' }).click();
+    await expect(page.getByText('Disponibilidade ativa', { exact: true })).toBeVisible();
+    await page.reload();
+    for (const name of ['React', 'Git'])
+      await picker.getByRole('button', { name: 'Remover ' + name }).click();
+    await page.getByRole('button', { name: 'Salvar disponibilidade' }).click();
+    await expect(page.getByText('Disponibilidade desativada', { exact: true })).toBeVisible();
+  } finally {
+    await page.request.delete('/api/demo/account', { headers });
+  }
+});

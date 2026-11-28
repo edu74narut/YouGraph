@@ -7,6 +7,7 @@ import { Login } from '../src/App';
 import { Profile, Projects, Skills } from '../src/Pages';
 import { Space } from '../src/Space';
 import { graph } from '../src/atlas';
+import { projectEvidence } from '../src/projectEvidence';
 
 const data = makeDirectory();
 describe('componentes da experiência', () => {
@@ -61,9 +62,28 @@ describe('componentes da experiência', () => {
     expect(render(false)).toContain('Checkout integrado');
     expect(render(false)).toContain(person.goal);
     expect(
-      renderToStaticMarkup(createElement(Projects, { id: 'projeto-0', data, refresh })),
+      renderToStaticMarkup(createElement(Projects, { id: 'projeto-0', data, refresh, onExplore: () => {} })),
     ).toContain(person.name);
     expect(renderToStaticMarkup(createElement(Skills, { data }))).toContain('PostgreSQL');
+  });
+  it('mostra a área responsável e projeta somente participações visíveis e registradas', () => {
+    const projectId = 'projeto-4';
+    const page = renderToStaticMarkup(createElement(Projects, {
+      id: projectId, data, refresh: async () => {}, onExplore: () => {},
+    }));
+    expect(page).toContain('Área responsável</strong> · Marketing');
+    expect(page).toContain('Explorar no grafo');
+    const evidence = projectEvidence(data, [projectId]);
+    expect(evidence.departments).toEqual(expect.arrayContaining(['tech', 'mkt']));
+    expect(evidence.links.length).toBeGreaterThan(0);
+    const outside = data.people.find((p) => !evidence.people.includes(p.id))!;
+    const forged = { personId: outside.id, projectId };
+    const projection = graph(data, 'evidence', 'Pessoas', {
+      ...evidence, people: [...evidence.people, outside.id], links: [...evidence.links, forged],
+    });
+    expect(projection.links).toHaveLength(evidence.links.length);
+    expect(projection.links.every((edge) => data.memberships.some((m) => m.personId === edge.a.id
+      && m.projectId === edge.b.id))).toBe(true);
   });
   it('estabiliza uma projeção densa de 150 pessoas com mais de 600 arestas verificáveis', () => {
     const sameArea = { ...data, people: data.people.map((p) => ({ ...p, departmentId: 'dense' })) };

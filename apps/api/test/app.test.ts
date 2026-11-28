@@ -275,6 +275,21 @@ describe('sessões demonstrativas', () => {
       );
     }
   });
+  it('mantém revisões e progresso da carreira dentro da sessão demonstrativa', async () => {
+    const { login, request } = fixture();
+    const cookie = await login('colaborador'), other = await login('colaborador');
+    const before = JSON.parse((await request('career', { cookie })).body).current;
+    const save = (body: unknown) => request('career', { method: 'PATCH', cookie, body });
+    const goal = await save({ action: 'goal', title: 'Experimentar SEO', description: 'Plano da sessão', skills: ['SEO'], revisionId: before.id });
+    expect(goal.status).toBe(200);
+    const current = JSON.parse(goal.body).current;
+    expect(JSON.parse((await save({ action: 'progress', revisionId: current.id, stepId: 'review', completed: true })).body)
+      .current.completed).toEqual(['review']);
+    expect(JSON.parse((await request('career', { cookie })).body).history[0].id).toBe(before.id);
+    expect(JSON.parse((await request('career', { cookie: other })).body).current).toEqual(before);
+    expect((await request('directory', { cookie: other })).body).not.toContain('Experimentar SEO');
+    expect((await request('career')).status).toBe(401);
+  });
   it('expira após quatro horas', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
@@ -565,6 +580,37 @@ it.skipIf(!process.env.F04_TEST_DATABASE_URL)(
       const observer = sessionCookie(await callApi(a, 'session', login));
       cookies.push(observer);
       expect((await callApi(b, 'directory', { cookie: observer })).body).not.toContain(accountId);
+      const project = await db.project.findFirstOrThrow({ where: { departmentId: 'mkt', memberships: { some: { person: { isShared: true, departmentId: 'mkt' } } } } });
+      const contribution = 'Registro F04.3 de Tecnologia em Marketing';
+      expect((await callApi(a, 'contributions', { method: 'POST', cookie: personal, body: { projectId: project.id, contribution } })).status).toBe(204);
+      const localView = JSON.parse((await callApi(b, 'directory', { cookie: personal })).body);
+      expect(localView.people.find((p: { id: string }) => p.id === accountId).departmentId).toBe('tech');
+      expect(localView.memberships).toContainEqual({ personId: accountId, projectId: project.id, contribution });
+      const goal = await callApi(a, 'career', { method: 'PATCH', cookie: personal,
+        body: { action: 'goal', title: 'Prática profissional em React', description: 'Plano reservado', skills: ['React'], revisionId: null } });
+      expect(goal.status).toBe(200);
+      const revisionId = JSON.parse(goal.body).current.id;
+      const complete = (app: App, stepId: string) => callApi(app, 'career', { method: 'PATCH', cookie: personal,
+        body: { action: 'progress', revisionId, stepId, completed: true } });
+      const edits = await Promise.all([complete(a, 'practice'), complete(b, 'review')]);
+      expect(edits.map((response) => response.status)).toEqual([200, 200]);
+      const reopenedCareer = JSON.parse((await callApi(b, 'career', { cookie: personal })).body);
+      expect(reopenedCareer.current.completed.toSorted()).toEqual(['practice', 'review']);
+      expect(reopenedCareer.current.steps[1].title).toContain('React');
+      expect((await callApi(b, 'directory', { cookie: observer })).body).not.toContain(contribution);
+      expect((await callApi(a, 'me', { method: 'PATCH', cookie: personal, body: { isShared: true, mentorSkills: ['React'] } })).status).toBe(204);
+      const sharedView = JSON.parse((await callApi(b, 'directory', { cookie: observer })).body);
+      expect(sharedView.people.find((p: { id: string }) => p.id === accountId)).toMatchObject({ goal: '', mentor: true });
+      expect(sharedView.memberships.filter((m: { projectId: string }) => m.projectId === project.id)).toContainEqual({
+        personId: accountId, projectId: project.id, contribution,
+      });
+      const teammate = await callApi(b, 'assistant', { method: 'POST', cookie: observer, body: {
+        question: 'Quais projetos Pessoa F04 Teste participou?', context: {}, mode: 'demo',
+      } });
+      expect(teammate.status).toBe(200);
+      expect(JSON.parse(teammate.body).highlights.links).toContainEqual({ personId: accountId, projectId: project.id });
+      expect((await callApi(a, 'me', { method: 'PATCH', cookie: personal, body: { mentorSkills: [] } })).status).toBe(204);
+
       expect((await callApi(b, 'session', { method: 'DELETE', cookie: personal })).status).toBe(204);
       expect((await callApi(a, 'directory', { cookie: personal })).status).toBe(401);
     } finally {
@@ -576,7 +622,7 @@ it.skipIf(!process.env.F04_TEST_DATABASE_URL)(
           db.demoSession.deleteMany({ where: { tokenHash: { in: hashes } } }),
           db.runtimeEvent.deleteMany({ where: { OR: [{ id: { in: events } }, { scope: { in: hashes.map((h) => 'assistant:session:' + h) } }] } }),
           db.runtimeControl.update({ where: { id: 1 }, data: { retryUntil: null } }),
-          ...(accountId ? [db.userAccount.deleteMany({ where: { personId: accountId } }), db.person.deleteMany({ where: { id: accountId } })] : []),
+          ...(accountId ? [db.membership.deleteMany({ where: { personId: accountId } }), db.userAccount.deleteMany({ where: { personId: accountId } }), db.person.deleteMany({ where: { id: accountId } })] : []),
         ]);
       } finally {
         await Promise.all([db.$disconnect(), otherDb.$disconnect()]);

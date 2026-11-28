@@ -122,6 +122,48 @@ describe('contas persistentes (Prisma contract)', () => {
     expect(assistant.run('findMentorship', { skill: 'React' }).some((e) => e.personIds.includes(own.id))).toBe(true);
     expect((await f.request('account', { method: 'DELETE', cookie })).status).toBe(204);
   });
+  it('mantém a área de origem, o histórico privado e a publicação voluntária da mentoria', async () => {
+    const f = fixture();
+    const registered = await f.request('register', { method: 'POST', body: registration() });
+    const personId = JSON.parse(registered.body).personId;
+    const cookie = String(registered.headers['set-cookie']).split(';')[0]!;
+    const demo = await f.request('session', { method: 'POST', body: { role: 'colaborador' } });
+    const viewer = String(demo.headers['set-cookie']).split(';')[0]!;
+    const update = (body: unknown) => f.request('career', { method: 'PATCH', cookie, body });
+    const profile = (body: unknown) => f.request('me', { method: 'PATCH', cookie, body });
+    const directory = async (session: string) => JSON.parse((await f.request('directory', { cookie: session })).body);
+
+    await f.request('contributions', { method: 'POST', cookie, body: { projectId: 'projeto-4', contribution: 'Integração de Checkout feita por Tecnologia' } });
+    expect((await directory(viewer)).memberships.some((m: any) => m.personId === personId)).toBe(false);
+    expect((await directory(cookie)).people.find((p: any) => p.id === personId).departmentId).toBe('tech');
+    const form = { action: 'goal', title: 'Praticar React', description: 'Um plano pessoal', skills: ['React'], revisionId: null };
+    expect((await update({ ...form, skills: ['Inexistente'] })).status).toBe(400);
+    const created = await update(form);
+    expect(created.status).toBe(200);
+    const first = JSON.parse(created.body).current;
+    expect(first.steps[1].title).toContain('React');
+    const mark = { action: 'progress', revisionId: first.id, stepId: 'practice' };
+    expect(JSON.parse((await update({ ...mark, completed: true })).body).current.completed).toEqual(['practice']);
+    expect(JSON.parse((await update({ ...mark, completed: false })).body).current.completed).toEqual([]);
+    await update({ ...mark, completed: true });
+    expect((await update({ action: 'visibility', revisionId: first.id, shared: true })).status).toBe(400);
+    expect((await profile({ isShared: true, mentorSkills: ['React', 'Git'] })).status).toBe(204);
+    const visible = await directory(viewer);
+    expect(visible.people.find((p: any) => p.id === personId)).toMatchObject({ goal: '', mentorSkills: ['React', 'Git'] });
+    expect(visible.memberships).toContainEqual(expect.objectContaining({ personId, projectId: 'projeto-4' }));
+    expect((await update({ action: 'visibility', revisionId: first.id, shared: true })).status).toBe(200);
+    const published = (await directory(viewer)).people.find((p: any) => p.id === personId);
+    expect(published.goal).toBe('Praticar React');
+    expect(JSON.stringify(published)).not.toContain('Um plano pessoal');
+    expect((await update({ ...form, revisionId: first.id, title: 'Aprofundar Git', skills: ['Git'] })).status).toBe(200);
+    expect((await update({ ...mark, completed: false })).status).toBe(409);
+    const reopened = JSON.parse((await f.request('career', { cookie })).body);
+    expect(reopened).toMatchObject({ shared: false, current: { title: 'Aprofundar Git', completed: [] },
+      history: [{ title: 'Praticar React', completed: ['practice'] }] });
+    expect((await directory(viewer)).people.find((p: any) => p.id === personId).goal).toBe('');
+    expect((await profile({ mentorSkills: [] })).status).toBe(204);
+    expect((await directory(viewer)).people.find((p: any) => p.id === personId).mentor).toBe(false);
+  });
   it('mantém o turno por sessão e aplica a cota à conta em novas sessões', async () => {
     const live = fixture().app();
     const call = (path: string, options: Parameters<typeof request>[2] = {}) =>
