@@ -15,6 +15,7 @@ model Department {
   name String
 
   people Person[]
+  projects Project[]
   @@map("departments")
 }
 
@@ -67,7 +68,10 @@ model Project {
   period String
   status String
   technologies String[]
+  departmentId String?
+  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
   memberships Membership[]
+  @@index([departmentId])
 }
 
 model Membership {

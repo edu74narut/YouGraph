@@ -46,6 +46,7 @@ export const directorySchema = z.object({
       period: z.string(),
       status: z.string(),
       technologies: z.array(z.string()),
+      departmentId: z.string().nullable().optional(),
     }),
   ),
   memberships: z.array(

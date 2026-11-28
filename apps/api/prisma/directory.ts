@@ -116,6 +116,7 @@ export function makeDirectory() {
   );
   const projects = Array.from({ length: 40 }, (_, i) => ({
     id: 'projeto-' + i,
+    departmentId: areas[i % areas.length]![0]!,
     name: initiatives[i % 8] + ' · ' + themes[Math.floor(i / 8)],
     description: [
       'Redesenhar a experiência de pagamento com testes entre tecnologia e produto.',

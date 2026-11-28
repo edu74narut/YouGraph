@@ -338,6 +338,17 @@ export function App() {
   const area = page === 'area' ? regions.find((r) => r.id === id) : undefined;
   const evidenceView = page === 'evidencias' && evidence;
   const isMap = !page || page === 'universo' || !!area || !!evidenceView;
+  function exploreEvidence(group: AssistantResponse['highlights']) {
+    if (!group.people.length && !group.projects.length && !group.skills.length) {
+      if (group.departments[0]) location.hash = '/area/' + group.departments[0];
+      return;
+    }
+    setEvidence(group);
+    setHits([...group.people, ...group.projects, ...group.skills]);
+    setSelected('');
+    location.hash = '/evidencias';
+  }
+
   function restoreUniverse() {
     setEvidence(undefined);
     setHits([]);
@@ -559,7 +570,7 @@ export function App() {
               refresh={refresh}
             />
           ) : page === 'projetos' ? (
-            <Projects key={id ?? 'index'} data={data} id={id} refresh={refresh} />
+            <Projects key={id ?? 'index'} data={data} id={id} refresh={refresh} onExplore={exploreEvidence} />
           ) : page === 'competencias' ? (
             <Skills data={data} />
           ) : page === 'carreira' ? (
@@ -581,17 +592,7 @@ export function App() {
                 page === 'projetos' && data.projects.some((p) => p.id === id) ? id : undefined,
               filter: kind,
             }}
-            onExplore={(result) => {
-              const group = result.highlights;
-              if (!group.people.length && !group.projects.length && !group.skills.length) {
-                if (group.departments[0]) location.hash = '/area/' + group.departments[0];
-                return;
-              }
-              setEvidence(group);
-              setHits([...group.people, ...group.projects, ...group.skills]);
-              setSelected('');
-              location.hash = '/evidencias';
-            }}
+            onExplore={(result) => exploreEvidence(result.highlights)}
             onRestore={restoreUniverse}
           />
         </>

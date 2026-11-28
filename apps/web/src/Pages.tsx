@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Directory, Person } from '@yougraph/contracts';
+import type { AssistantResponse, Directory, Person } from '@yougraph/contracts';
 import { api } from './api';
 import { normalize } from './atlas';
 import { SelectField, ShareSwitch } from './FormControls';
 import { initials } from './graphLabels';
+import { projectEvidence } from './projectEvidence';
 
 export function Initials({ name }: { name: string }) {
   return (
@@ -288,17 +289,26 @@ export function Projects({
   data,
   id,
   refresh,
+  onExplore,
 }: {
   data: Directory;
   id?: string;
   refresh: () => Promise<void>;
+  onExplore: (group: AssistantResponse['highlights']) => void;
 }) {
   const [query, setQuery] = useState(''),
     [message, setMessage] = useState(''),
     [saving, setSaving] = useState(false);
   const project = data.projects.find((p) => p.id === id);
   const participants = data.memberships.filter((m) => m.projectId === project?.id);
-  const list = data.projects.filter((p) => normalize(p.name).includes(normalize(query)));
+  const departmentName = (departmentId?: string | null) =>
+    data.departments.find((d) => d.id === departmentId)?.name ?? 'Área responsável não informada';
+  const graph = project ? projectEvidence(data, [project.id]) : undefined;
+  const terms = normalize(query).split(/\s+/).filter(Boolean);
+  const list = data.projects.filter((p) => {
+    const text = normalize([p.name, departmentName(p.departmentId), ...p.technologies].join(' '));
+    return terms.every((term) => text.includes(term));
+  });
   return (
     <article className="paper">
       <small>Catálogo organizacional</small>
@@ -310,18 +320,28 @@ export function Projects({
           <p>
             {project.status} · {project.period}
           </p>
+          <p><strong>Área responsável</strong> · {departmentName(project.departmentId)}</p>
           <div className="tags">
             {project.technologies.map((t) => (
               <span key={t}>{t}</span>
             ))}
           </div>
-          <h2>Participantes e contribuições</h2>
+          <div className="section-heading">
+            <h2>Participantes e contribuições</h2>
+            {!!graph?.links.length && (
+              <button type="button" onClick={() => onExplore(graph)}>Explorar no grafo</button>
+            )}
+          </div>
+          {!!graph?.departments.length && (
+            <p><strong>Áreas com participação visível</strong> · {graph.departments.map(departmentName).join(', ')}</p>
+          )}
           {!participants.length && <p className="empty-state">Nenhuma contribuição registrada para este projeto.</p>}
           {participants.map((m) => (
               <div className="entry" key={m.personId}>
                 <a href={'#/perfil/' + m.personId}>
                   {data.people.find((p) => p.id === m.personId)?.name}
                 </a>
+                <p className="field-hint">{departmentName(data.people.find((p) => p.id === m.personId)?.departmentId)}</p>
                 <p>{m.contribution}</p>
               </div>
             ))}
@@ -354,13 +374,13 @@ export function Projects({
       ) : (
         <>
           <label className="field">
-            <span>Buscar projeto</span>
+            <span>Buscar por nome, área responsável ou competência</span>
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
           {list.map((p) => (
             <a className="catalog-row" key={p.id} href={'#/projetos/' + p.id}>
               <b>{p.name}</b>
-              <span>{p.status} ↗</span>
+              <span>{departmentName(p.departmentId)} · {p.status} ↗</span>
             </a>
           ))}
           {!list.length && <p>Nenhum projeto encontrado.</p>}

@@ -308,3 +308,32 @@ describe('diagnóstico e contexto do Groq', () => {
     expect(result.response.highlights.departments).not.toContain('tech');
   });
 });
+
+describe('colaboração interdepartamental', () => {
+  it('distingue responsáveis e participantes e mantém vínculos fundamentados', async () => {
+    const { response } = await ask('Quais colaboradores de Tecnologia participam de projetos de Marketing?');
+    expect(response.highlights.links.length).toBeGreaterThan(0);
+    for (const link of response.highlights.links) {
+      expect(data.projects.find((p) => p.id === link.projectId)?.departmentId).toBe('mkt');
+      expect(data.people.find((p) => p.id === link.personId)?.departmentId).toBe('tech');
+      expect(data.memberships).toContainEqual(expect.objectContaining(link));
+    }
+  });
+
+  it('explora equipes de várias áreas e resolve o projeto aberto', async () => {
+    const mixed = await ask('Quais projetos possuem participantes de diferentes departamentos?');
+    expect(mixed.response.evidence.length).toBeGreaterThan(0);
+    expect(mixed.response.evidence.every((e) => e.departmentIds.length > 1)).toBe(true);
+    const active = await ask('Quem participou deste projeto?', { projectId: 'projeto-4' });
+    const projectPeople = data.memberships.filter((m) => m.projectId === 'projeto-4').map((m) => m.personId);
+    expect(active.response.highlights.people).toHaveLength(projectPeople.length);
+    expect(active.response.highlights.people).toEqual(expect.arrayContaining(projectPeople));
+    const graph = await ask('Mostre no grafo as conexões entre Tecnologia e Produto.');
+    expect(graph.response.highlights.departments).toEqual(expect.arrayContaining(['tech', 'prod']));
+    const own = await ask('Com quais áreas tenho colaborado?');
+    expect(own.response.highlights.links).toEqual(expect.arrayContaining([
+      expect.objectContaining({ personId: 'tech-0' }),
+    ]));
+    expect(own.response.highlights.departments.length).toBeGreaterThan(1);
+  });
+});

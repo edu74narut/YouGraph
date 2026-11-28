@@ -11,7 +11,7 @@ export const tools = {
   findCollaboration: 'Busca projetos compartilhados pelos departamentos indicados (dois ou mais).',
   getTrajectory: 'Consulta trajetória, certificação e trabalhos registrados de uma pessoa.',
   findMentorship: 'Busca ofertas voluntárias por competência exata, opcionalmente em uma área.',
-  findProjects: 'Busca projetos por nome, tecnologia, área, pessoa ou termo de contribuição.',
+  findProjects: 'Busca projetos. department filtra participantes, projectDepartment filtra a área responsável.',
   findDevelopment:
     'Busca oportunidades relacionadas ao objetivo da pessoa autenticada.',
   findKnowledge:
@@ -24,6 +24,9 @@ export const argsSchema = z.strictObject({
   project: z.string().trim().min(1).max(120).optional(),
   person: z.string().trim().min(1).max(120).optional(),
   department: z.string().trim().min(1).max(60).optional(),
+  projectDepartment: z.string().trim().min(1).max(60).optional(),
+  crossDepartment: z.boolean().optional(),
+  includeParticipants: z.boolean().optional(),
   excludeDepartment: z.string().trim().min(1).max(60).optional(),
   departments: z.array(z.string().trim().min(1).max(60)).max(5).optional(),
   keyword: z.string().trim().min(1).max(100).optional(),
@@ -51,6 +54,9 @@ export const toolArguments = {
     person: true,
     department: true,
     keyword: true,
+    projectDepartment: true,
+    crossDepartment: true,
+    includeParticipants: true,
   }),
   findDevelopment: argsSchema.pick({ skill: true }),
   findKnowledge: argsSchema.pick({ skill: true }).required({ skill: true }),
@@ -231,22 +237,47 @@ export function knowledge(data: Directory, owner: string, context: AssistantCont
         if (result.length >= 4) break;
       }
     } else if (tool === 'findProjects') {
-      if (!selectedProjects && !selectedPerson && !scope && !skill && !a.keyword) return [];
+      const responsible = a.projectDepartment ? areaIds([a.projectDepartment]) : null;
+      if (!selectedProjects && !selectedPerson && !scope && !skill && !a.keyword
+        && !responsible && !a.crossDepartment) return [];
+      const areaName = (id: string) => data.departments.find((d) => d.id === id)?.name ?? id;
       for (const p of selectedProjects ?? data.projects) {
+        if (responsible && !responsible.includes(p.departmentId ?? '')) continue;
         if (skill && !p.technologies.some((s) => same(s, skill))) continue;
-        const rows = data.memberships.filter(
-          (m) =>
-            m.projectId === p.id &&
-            (!selectedPerson || selectedPerson.some((person) => person.id === m.personId)) &&
-            (!scope || scope.includes(personMap.get(m.personId)?.departmentId ?? '')) &&
-            (!a.keyword || contains(m.contribution, a.keyword)),
+        const rows = data.memberships.flatMap((m) => {
+          if (m.projectId !== p.id) return [];
+          const person = personMap.get(m.personId);
+          return person ? [{ person, contribution: m.contribution }] : [];
+        });
+        const areas = [...new Set(rows.map(({ person }) => person.departmentId))];
+        if (a.crossDepartment && areas.length < 2) continue;
+        const matched = rows.filter(({ person, contribution }) =>
+          (!selectedPerson || selectedPerson.some((candidate) => candidate.id === person.id)) &&
+          (!scope || scope.includes(person.departmentId)) &&
+          (!a.keyword || contains(contribution, a.keyword)),
         );
-        if ((selectedPerson || scope || a.keyword) && !rows.length) continue;
-        const member = rows[0],
-          person = member && personMap.get(member.personId);
-        if ((selectedPerson || a.keyword) && member && person)
-          participation(person, p, member.contribution);
-        else projectFact(p, 'Tecnologias registradas: ' + p.technologies.join(', '));
+        if ((selectedPerson || scope || a.keyword) && !matched.length) continue;
+        const responsibility = p.departmentId
+          ? 'Área responsável: ' + areaName(p.departmentId) + '. '
+          : '';
+        if ((selectedPerson || scope || a.keyword) && !a.includeParticipants) {
+          for (const { person, contribution } of matched.slice(0, scope ? 3 : 1))
+            participation(person, p, areaName(person.departmentId) + ' · ' + responsibility + contribution);
+        } else if (a.includeParticipants || a.crossDepartment) {
+          const representatives = areas.flatMap((id) => rows.find(({ person }) => person.departmentId === id) ?? []);
+          const team = selectedPerson || a.crossDepartment
+            ? [...new Set([...(selectedPerson ? matched.slice(0, 1) : []), ...representatives])]
+            : rows.slice(0, 12);
+          push('project', 'team:' + p.id, p.name, responsibility +
+            'Áreas com participação registrada: ' + areas.map(areaName).join(', ') +
+            '. Participantes ' + (a.crossDepartment || selectedPerson ? 'de referência: ' : 'visíveis: ') +
+            team.map(({ person }) => person.name + ' (' + areaName(person.departmentId) + ')').join(' · '), {
+            personIds: team.map(({ person }) => person.id),
+            projectIds: [p.id],
+            departmentIds: areas,
+            links: team.map(({ person }) => ({ personId: person.id, projectId: p.id })),
+          });
+        } else projectFact(p, responsibility + 'Tecnologias registradas: ' + p.technologies.join(', '));
         if (result.length >= 8) break;
       }
     } else if (tool === 'findKnowledge') {
@@ -319,6 +350,28 @@ export function knowledge(data: Directory, owner: string, context: AssistantCont
   return { run, skillNames };
 }
 
+export function collaborationLookup(data: Directory, owner: string, context: AssistantContext, question: string) {
+  const q = normalize(question);
+  const references = data.departments.flatMap((d) => {
+    const position = q.indexOf(normalize(d.name));
+    return position < 0 ? [] : [{ ...d, position }];
+  }).sort((a, b) => a.position - b.position);
+  const departments = references.map((d) => d.id);
+  const project = data.projects.find((p) => q.includes(normalize(p.name)))?.id ?? context.projectId;
+  const projectArea = references.find((d) => /projetos? (?:da |do |de )$/.test(q.slice(0, d.position)))?.id;
+  const participantArea = references.find((d) => d.id !== projectArea)?.id;
+  if (/colabor|trabalh|particip|contribu/.test(q) && /\b(tenho|participei|contribui|colaborei|trabalhei|meus|minhas)\b/.test(q))
+    return { name: 'findProjects', args: { person: owner, projectDepartment: projectArea, includeParticipants: true } } as const;
+  if (projectArea && participantArea && /colabor|particip|contribu/.test(q))
+    return { name: 'findProjects', args: { projectDepartment: projectArea, department: participantArea } } as const;
+  if (departments.length >= 2 && /junt|colabor|conex|conect|trabalh/.test(q))
+    return { name: 'findCollaboration', args: { departments, project } } as const;
+  if (/projetos?/.test(q) && /(?:diferentes|varios|multiplos) (?:departamentos|areas)|(?:departamentos|areas) (?:diferentes|distintas)|interdepartamental/.test(q))
+    return { name: 'findProjects', args: { crossDepartment: true } } as const;
+  if (project && /quem|participantes|equipe/.test(q) && /particip|contribu|equipe/.test(q))
+    return { name: 'findProjects', args: { project, includeParticipants: true } } as const;
+}
+
 export function demoLookup(
   data: Directory,
   owner: string,
@@ -326,6 +379,8 @@ export function demoLookup(
   question: string,
 ) {
   const { run, skillNames } = knowledge(data, owner, context);
+  const collaboration = collaborationLookup(data, owner, context, question);
+  if (collaboration) return run(collaboration.name, collaboration.args);
   const q = normalize(question);
   const words = new Set(
     (q.match(/[\p{L}\p{N}+#./-]+/gu) ?? []).map((word) => word.replace(/^[.-]+|[.-]+$/g, '')),
@@ -346,8 +401,6 @@ export function demoLookup(
   const department =
     departments[0] ??
     (/aqui|neste departamento|nesta area/.test(q) ? context.departmentId : undefined);
-  if (departments.length >= 2 && /junt|colabor|conect/.test(q))
-    return run('findCollaboration', { departments, project });
   if (/objetivo|carreira|desenvolver competencias/.test(q))
     return run('findDevelopment', { skill });
   if (q.includes('departamentos')) {

@@ -10,6 +10,7 @@ import {
 import { callSchema, ProviderError, selectionSchema, type LlmTurn, type Provider, type UsageMeter } from './provider.js';
 import {
   demoLookup,
+  collaborationLookup,
   knowledge,
   normalize,
   restricted,
@@ -97,7 +98,7 @@ export async function answerQuery(
     filter: query.context.filter,
   };
   const normalized = normalize(question);
-  const graphFollowUp = isGraphFollowUp(question);
+  const graphFollowUp = isGraphFollowUp(question) && !collaborationLookup(data, owner, context, question);
   const personReference = /essa pessoa|esse colaborador|essa colaboradora|\bela\b|\bele\b/.test(normalized);
   const topicReference = /\bisso\b|essa competencia|esse assunto|esse tema/.test(normalized);
   let previousRows: Evidence[] = [];
@@ -131,6 +132,7 @@ export async function answerQuery(
       ?? data.people.find((p) => p.id === owner)?.departmentId
     : undefined;
   const local = knowledge(data, owner, context);
+  const collaboration = collaborationLookup(data, owner, context, question);
   let evidence: Evidence[] = [];
   let call: Turn['call'];
   let sourceQuestion = question,
@@ -155,6 +157,7 @@ export async function answerQuery(
     } else if (topicReference && skill && /aprender|orient|mentor|ajudar/.test(normalized)) {
       call = { name: 'findMentorship', args: { skill } };
     }
+    call ??= collaboration;
     evidence = call ? local.run(call.name, call.args) : demoLookup(data, owner, context, question);
     toolCalls = 1;
   } else {
@@ -176,8 +179,11 @@ export async function answerQuery(
     });
     let retrieved: Evidence[];
     try {
-      const planned = callSchema.parse(await llm.plan(input));
-      call = { name: planned.name, args: toolArguments[planned.name].parse(planned.args) };
+      if (collaboration) call = collaboration;
+      else {
+        const planned = callSchema.parse(await llm.plan(input));
+        call = { name: planned.name, args: toolArguments[planned.name].parse(planned.args) };
+      }
       signal.throwIfAborted();
       if (personReference && context.personId && call.name === 'findProjects')
         call = { name: call.name, args: { ...call.args, person: context.personId } };
