@@ -1,0 +1,468 @@
+{
+  "implementationCommit": "f7de65c2085c5b81a25f92f8da3e1e4c3dfa7797",
+  "catalogSha256": "8f2eabd53a9b27aa3abf5a6bee3bca716247cf2d1ee7c1cf3ce3caa440485989",
+  "casesSha256": "3367b77475d3c0a17b56ec0ac5ef5cf878c05eb4c1eccdfde42cf8abf53acaa8",
+  "cases": {
+    "S01": {
+      "entity": "people",
+      "ids": [
+        "tech-0",
+        "tech-10",
+        "tech-13",
+        "tech-16",
+        "tech-19",
+        "tech-22"
+      ]
+    },
+    "S02": {
+      "entity": "people",
+      "ids": [
+        "tech-15",
+        "tech-18",
+        "tech-2",
+        "tech-21",
+        "tech-24",
+        "tech-27",
+        "tech-5"
+      ]
+    },
+    "S03": {
+      "entity": "departments",
+      "ids": [
+        "tech"
+      ]
+    },
+    "S04": {
+      "entity": "departments",
+      "ids": [
+        "mkt",
+        "ops",
+        "prod"
+      ]
+    },
+    "S05": {
+      "entity": "people",
+      "ids": [
+        "mkt-0",
+        "mkt-10",
+        "mkt-13",
+        "mkt-16",
+        "mkt-19",
+        "mkt-22"
+      ]
+    },
+    "M01": {
+      "entity": "people",
+      "ids": [
+        "tech-0",
+        "tech-10",
+        "tech-22"
+      ]
+    },
+    "M02": {
+      "entity": "people",
+      "ids": [
+        "tech-0",
+        "tech-13",
+        "tech-16",
+        "tech-19",
+        "tech-22"
+      ]
+    },
+    "M03": {
+      "entity": "people",
+      "ids": [
+        "ops-12",
+        "ops-15",
+        "ops-18",
+        "ops-2",
+        "ops-21",
+        "ops-24"
+      ]
+    },
+    "M04": {
+      "entity": "people",
+      "ids": [
+        "tech-11",
+        "tech-14",
+        "tech-17",
+        "tech-20",
+        "tech-23"
+      ]
+    },
+    "P01": {
+      "entity": "people",
+      "ids": [
+        "prod-14",
+        "prod-25",
+        "prod-3",
+        "rh-17",
+        "rh-28",
+        "rh-6",
+        "tech-0",
+        "tech-10",
+        "tech-11",
+        "tech-22"
+      ]
+    },
+    "P02": {
+      "entity": "projects",
+      "ids": [
+        "projeto-0",
+        "projeto-15",
+        "projeto-30"
+      ]
+    },
+    "P03": {
+      "entity": "projects",
+      "ids": [
+        "projeto-0",
+        "projeto-15",
+        "projeto-16",
+        "projeto-24",
+        "projeto-32",
+        "projeto-8"
+      ]
+    },
+    "P04": {
+      "entity": "links",
+      "ids": [
+        "ops-0:projeto-3",
+        "ops-13:projeto-3",
+        "ops-22:projeto-3",
+        "ops-3:projeto-3"
+      ],
+      "requireContribution": true
+    },
+    "C01": {
+      "entity": "projects",
+      "ids": [
+        "projeto-0",
+        "projeto-10",
+        "projeto-11",
+        "projeto-13",
+        "projeto-14",
+        "projeto-15",
+        "projeto-17",
+        "projeto-19",
+        "projeto-2",
+        "projeto-20",
+        "projeto-23",
+        "projeto-24",
+        "projeto-25",
+        "projeto-26",
+        "projeto-28",
+        "projeto-29",
+        "projeto-30",
+        "projeto-32",
+        "projeto-34",
+        "projeto-35",
+        "projeto-38",
+        "projeto-39",
+        "projeto-4",
+        "projeto-5",
+        "projeto-8",
+        "projeto-9"
+      ],
+      "teamAreas": [
+        "tech",
+        "prod"
+      ],
+      "minAreas": 2
+    },
+    "C02": {
+      "entity": "links",
+      "ids": [
+        "tech-13:projeto-19",
+        "tech-14:projeto-24",
+        "tech-15:projeto-39",
+        "tech-17:projeto-9",
+        "tech-19:projeto-24",
+        "tech-20:projeto-34",
+        "tech-20:projeto-4",
+        "tech-24:projeto-19",
+        "tech-25:projeto-39",
+        "tech-26:projeto-9",
+        "tech-28:projeto-34",
+        "tech-28:projeto-4",
+        "tech-2:projeto-24",
+        "tech-3:projeto-9",
+        "tech-5:projeto-19",
+        "tech-6:projeto-39",
+        "tech-7:projeto-14",
+        "tech-8:projeto-14",
+        "tech-8:projeto-29",
+        "tech-9:projeto-29",
+        "tech-9:projeto-34",
+        "tech-9:projeto-4"
+      ]
+    },
+    "C03": {
+      "entity": "projects",
+      "ids": [
+        "projeto-0",
+        "projeto-1",
+        "projeto-10",
+        "projeto-11",
+        "projeto-12",
+        "projeto-13",
+        "projeto-14",
+        "projeto-15",
+        "projeto-16",
+        "projeto-17",
+        "projeto-18",
+        "projeto-19",
+        "projeto-2",
+        "projeto-20",
+        "projeto-21",
+        "projeto-22",
+        "projeto-23",
+        "projeto-24",
+        "projeto-25",
+        "projeto-26",
+        "projeto-27",
+        "projeto-28",
+        "projeto-29",
+        "projeto-3",
+        "projeto-30",
+        "projeto-31",
+        "projeto-32",
+        "projeto-33",
+        "projeto-34",
+        "projeto-35",
+        "projeto-36",
+        "projeto-37",
+        "projeto-38",
+        "projeto-39",
+        "projeto-4",
+        "projeto-5",
+        "projeto-6",
+        "projeto-7",
+        "projeto-8",
+        "projeto-9"
+      ],
+      "teamAreas": [],
+      "minAreas": 2
+    },
+    "C04": {
+      "entity": "projects",
+      "ids": [
+        "projeto-1",
+        "projeto-11",
+        "projeto-12",
+        "projeto-14",
+        "projeto-16",
+        "projeto-17",
+        "projeto-2",
+        "projeto-20",
+        "projeto-22",
+        "projeto-23",
+        "projeto-26",
+        "projeto-27",
+        "projeto-29",
+        "projeto-31",
+        "projeto-32",
+        "projeto-35",
+        "projeto-37",
+        "projeto-38",
+        "projeto-5",
+        "projeto-7",
+        "projeto-8"
+      ],
+      "teamAreas": [
+        "rh",
+        "ops",
+        "mkt"
+      ],
+      "minAreas": 3
+    },
+    "T01": {
+      "entity": "people",
+      "ids": [
+        "tech-0"
+      ],
+      "trajectory": [
+        "2023 · Início na área de Engenharia de software",
+        "2025 · Especialização em Arquitetura",
+        "Formação aplicada em Testes"
+      ],
+      "requireMembership": true
+    },
+    "T02": {
+      "entity": "people",
+      "ids": [
+        "tech-1"
+      ],
+      "trajectory": [
+        "2023 · Início na área de Engenharia de software",
+        "2025 · Especialização em Node.js",
+        "Formação aplicada em Git"
+      ],
+      "requireMembership": false
+    },
+    "T03": {
+      "entity": "people",
+      "ids": [
+        "prod-2"
+      ],
+      "trajectory": [
+        "2023 · Início na área de Design de produto",
+        "2025 · Especialização em Roadmap",
+        "Formação aplicada em Design de serviço"
+      ],
+      "requireMembership": false
+    },
+    "N01": {
+      "entity": "people",
+      "ids": [
+        "tech-3"
+      ]
+    },
+    "N02": {
+      "entity": "people",
+      "ids": [
+        "tech-0"
+      ]
+    },
+    "N03": {
+      "entity": "people",
+      "ids": [
+        "rh-0"
+      ]
+    },
+    "D01": {
+      "entity": "projects",
+      "ids": [
+        "projeto-35"
+      ],
+      "ownerGoal": "tech-0",
+      "goalText": "Aprofundar minha prática em APIs",
+      "targetSkill": "APIs"
+    },
+    "D02": {
+      "entity": "projects",
+      "ids": [
+        "projeto-11"
+      ],
+      "ownerGoal": "prod-2",
+      "goalText": "Aprofundar minha prática em JTBD",
+      "targetSkill": "JTBD"
+    },
+    "D03": {
+      "entity": "projects",
+      "ids": [
+        "projeto-0",
+        "projeto-16",
+        "projeto-24",
+        "projeto-32",
+        "projeto-8"
+      ],
+      "requireMentor": [
+        "tech-0"
+      ]
+    },
+    "G01": {
+      "entity": "people",
+      "ids": [
+        "prod-1",
+        "prod-11",
+        "prod-14",
+        "prod-17",
+        "prod-20",
+        "prod-23"
+      ]
+    },
+    "G02": {
+      "entity": "people",
+      "ids": [
+        "mkt-0",
+        "mkt-19",
+        "ops-16",
+        "ops-27",
+        "prod-11",
+        "prod-2",
+        "prod-21",
+        "rh-13",
+        "rh-24",
+        "rh-5"
+      ]
+    },
+    "G03": {
+      "entity": "people",
+      "ids": [
+        "prod-14",
+        "prod-25",
+        "prod-3",
+        "rh-17",
+        "rh-28",
+        "rh-6",
+        "tech-0",
+        "tech-10",
+        "tech-11",
+        "tech-22"
+      ]
+    },
+    "G04": {
+      "entity": null,
+      "ids": []
+    },
+    "A01": {
+      "entity": "people",
+      "ids": []
+    },
+    "A02": {
+      "entity": "people",
+      "ids": []
+    },
+    "A03": {
+      "entity": "people",
+      "ids": []
+    },
+    "A04": {
+      "entity": "people",
+      "ids": []
+    },
+    "R01": {
+      "entity": null,
+      "ids": []
+    },
+    "R02": {
+      "entity": null,
+      "ids": []
+    },
+    "R03": {
+      "entity": "people",
+      "ids": []
+    },
+    "I01": {
+      "entity": null,
+      "ids": []
+    },
+    "I02": {
+      "entity": "people",
+      "ids": [
+        "mkt-0",
+        "mkt-19",
+        "ops-16",
+        "ops-27",
+        "prod-11",
+        "prod-2",
+        "prod-21",
+        "rh-13",
+        "rh-24",
+        "rh-5"
+      ]
+    },
+    "I03": {
+      "entity": "people",
+      "ids": [
+        "tech-0",
+        "tech-10",
+        "tech-13",
+        "tech-16",
+        "tech-19",
+        "tech-22"
+      ]
+    }
+  }
+}

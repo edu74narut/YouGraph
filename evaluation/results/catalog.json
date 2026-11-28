@@ -1,0 +1,161 @@
+{
+  "implementationCommit": "f7de65c2085c5b81a25f92f8da3e1e4c3dfa7797",
+  "catalogSha256": "8f2eabd53a9b27aa3abf5a6bee3bca716247cf2d1ee7c1cf3ce3caa440485989",
+  "departments": 5,
+  "people": 150,
+  "projects": 40,
+  "skills_person_or_project": 110,
+  "skills_in_profiles": 110,
+  "technologies_in_projects": 70,
+  "person_skill_links": 750,
+  "project_skill_links": 120,
+  "memberships": 400,
+  "contribution_texts": 400,
+  "collaborator_pairs_global": 1424,
+  "collaborator_pairs_in_department_canvas": 269,
+  "collaborator_pairs_across_departments": 1155,
+  "shared_skill_pairs": 835,
+  "pairs_union_collaboration_or_shared_skill": 2139,
+  "mentorship_offers": 26,
+  "legacy_goals": 150,
+  "shared_goals_on_seed": 0,
+  "persisted_career_revisions_on_seed": 0,
+  "cross_department_projects": 40,
+  "cross_responsibility_memberships": 279,
+  "undirected_department_pairs": [
+    [
+      "mkt",
+      "ops"
+    ],
+    [
+      "mkt",
+      "prod"
+    ],
+    [
+      "mkt",
+      "rh"
+    ],
+    [
+      "mkt",
+      "tech"
+    ],
+    [
+      "ops",
+      "prod"
+    ],
+    [
+      "ops",
+      "rh"
+    ],
+    [
+      "ops",
+      "tech"
+    ],
+    [
+      "prod",
+      "rh"
+    ],
+    [
+      "prod",
+      "tech"
+    ],
+    [
+      "rh",
+      "tech"
+    ]
+  ],
+  "directed_department_pairs": [
+    [
+      "mkt",
+      "ops"
+    ],
+    [
+      "mkt",
+      "prod"
+    ],
+    [
+      "mkt",
+      "rh"
+    ],
+    [
+      "mkt",
+      "tech"
+    ],
+    [
+      "ops",
+      "mkt"
+    ],
+    [
+      "ops",
+      "prod"
+    ],
+    [
+      "ops",
+      "rh"
+    ],
+    [
+      "ops",
+      "tech"
+    ],
+    [
+      "prod",
+      "mkt"
+    ],
+    [
+      "prod",
+      "ops"
+    ],
+    [
+      "prod",
+      "rh"
+    ],
+    [
+      "prod",
+      "tech"
+    ],
+    [
+      "rh",
+      "mkt"
+    ],
+    [
+      "rh",
+      "ops"
+    ],
+    [
+      "rh",
+      "prod"
+    ],
+    [
+      "rh",
+      "tech"
+    ],
+    [
+      "tech",
+      "mkt"
+    ],
+    [
+      "tech",
+      "ops"
+    ],
+    [
+      "tech",
+      "prod"
+    ],
+    [
+      "tech",
+      "rh"
+    ]
+  ],
+  "people_by_department": {
+    "tech": 30,
+    "prod": 30,
+    "rh": 30,
+    "ops": 30,
+    "mkt": 30
+  },
+  "project_team_sizes_by_number_of_departments": {
+    "3": 14,
+    "4": 13,
+    "5": 13
+  }
+}
