@@ -2,6 +2,8 @@
 
 A Home é uma cena espacial navegável. A gestão fica nas rotas secundárias. O grafo ocupa o espaço disponível e os controles ficam nas bordas. Leia a [análise da referência](docs/reference/analise-v2.6.md) antes de implementar a cena.
 
+## Colors
+
 | Token | Valor | Aplicação |
 | --- | --- | --- |
 | Verde-lima | `#A9EF16` | Ação principal, estado ativo, foco e realce da IA |
@@ -10,13 +12,25 @@ A Home é uma cena espacial navegável. A gestão fica nas rotas secundárias. O
 | Azul luminoso | `#8EDBFF` | Tecnologia e pontos de luz |
 | Texto principal | `#F0F4FA` | Títulos e texto de leitura |
 
-Use Inter com fallback de sistema, nomes legíveis sobre área de baixa luminância e ícones Lucide de traço consistente. Produto usa lilás, RH lima, Operações turquesa e Marketing âmbar como cores decorativas locais. Seleção de pessoas usa uma cor decorativa alternada, com estado também indicado por texto e contorno. O assistente usa verde para destaque persistente de evidências.
+Produto usa lilás, RH lima, Operações turquesa e Marketing âmbar como cores decorativas locais. Seleção de pessoas usa uma cor decorativa alternada, com estado também indicado por texto e contorno. O assistente usa verde para destaque persistente de evidências.
+
+## Typography
+
+Use Inter com fallback de sistema e preserve a fonte local Atlas Sans no Canvas. Mantenha nomes legíveis sobre área de baixa luminância.
+
+## Layout
 
 A entrada divide espaço e formulário em desktop e empilha em telas estreitas. A Home usa cinco órbitas distintas com núcleos rotulados imóveis, estrelas em camadas, nebulosas discretas e fundo sem conexões decorativas. Conserve os agrupamentos relativos em telas largas. Em telas estreitas, redistribua os núcleos e ofereça uma lista navegável. Evite contornos luminosos grandes, brilho dominante e painéis sobre a cena.
 
 O grafo de departamento mantém título e filtros no alto, câmera na parte inferior, prévia lateral e assistente circular à direita. A prévia mostra competências, projetos e caminho para o perfil. Perfis usam breadcrumb, cabeçalho com avatar, dados profissionais e abas. A árvore de carreira mostra ações escolhidas pelo colaborador, com progresso legível em texto.
 
 Use elementos focáveis no DOM com nomes acessíveis, contraste WCAG AA, alvos de toque adequados, foco visível e retorno de foco após fechar painéis. Ações essenciais também funcionam por teclado. Em movimento reduzido, a entrada fica imediata, sem inércia, parallax, órbitas contínuas ou partículas de seleção. Ofereça pausa para a animação ambiente.
+
+## Components
+
+Campos de formulário usam o mesmo fundo escuro, borda azul discreta, raio de 8 px, tipografia Inter e foco verde-lima. Rótulos ficam acima dos controles e mensagens próximas ao grupo que as originou. Selects mantêm a interação nativa por teclado e recebem uma seta vetorial lima. O switch de visibilidade usa `role="switch"`, foco visível e rótulo textual para os estados privado e compartilhado. Botões de salvar mostram carregamento e confirmação; erros preservam o conteúdo digitado. Em telas estreitas, campos lado a lado passam a uma coluna.
+
+Os botões de edição acompanham o título da seção. O grupo de ações reúne salvar e cancelar. Ações destrutivas usam tom rosado e a exclusão de conta fica na seção Conta. Feedbacks ficam junto da ação que os gerou. Use ícones Lucide de traço consistente.
 
 ## Revisão de implementação do F01
 

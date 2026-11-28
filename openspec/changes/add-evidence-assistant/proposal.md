@@ -4,7 +4,9 @@ Transformar consultas em navegação assistida com um LLM real e evidências.
 
 ## What Changes
 
-- Entregar e verificar yougraph ai fundamentado conforme os cenários propostos.
+- Recuperar evidências autorizadas do catálogo em um endpoint autenticado.
+- Integrar um provedor LLM com seleção validada de ferramenta e citações.
+- Abrir um subgrafo de evidências e manter o modo demonstrativo identificado.
 
 ## Capabilities
 

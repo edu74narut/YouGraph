@@ -8,3 +8,10 @@ playwright-report/
 .env.*
 !.env.example
 *.tsbuildinfo
+# Local diagnostics and database exports
+*.log
+*.dump
+*.sql.gz
+*.pgdump
+*.sqlite
+*.sqlite3
