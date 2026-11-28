@@ -70,6 +70,7 @@ O smoke Playwright requer PostgreSQL ativo, a migração, o seed e os artefatos 
 - `apps/web` contém React e Vite. `apps/api` contém Express, Prisma e migrations.
 - `packages/contracts` centraliza contratos Zod e tipos de frontend e backend.
 - `tests/e2e` contém Playwright, instalado separadamente.
+- [evaluation/](evaluation/) reúne o dataset, os scripts reprodutíveis e os relatórios da F05.
 - `docs/` contém [requisitos](docs/requisitos.md), [arquitetura](docs/arquitetura.md), [decisões](docs/adr/), [deploy](docs/deploy.md), [contrato de IA](docs/ai/assistente-v1.md) e a [referência](docs/reference/yougraph-v2.6.html). [DESIGN.md](DESIGN.md) orienta a reconstrução.
 - `openspec/changes/` contém as entregas. `.agents/skills/` contém seis skills oficiais do OpenSpec e sete especializadas.
 
