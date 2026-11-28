@@ -1,3 +1,5 @@
+import { assistantHttp } from './ai/http.js';
+import type { Provider } from './ai/provider.js';
 import { verifyDemoAccount } from './demoAccounts.js';
 import { scrypt, randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -26,7 +28,8 @@ type DemoSession = {
 type RegisteredSession = { kind: 'registered'; role: 'colaborador'; personId: string; email: string };
 type Session = DemoSession | RegisteredSession;
 
-export function demoRouter(load: () => Promise<Directory>, secure: boolean, db?: PrismaClient) {
+export function demoRouter(load: () => Promise<Directory>, secure: boolean, provider?: Provider, db?: PrismaClient) {
+  const ask = assistantHttp(provider);
   const router = Router();
   const demos = new Map<string, DemoSession>();
   const options = { httpOnly: true, secure, sameSite: 'strict' as const, path: '/api/demo' };
@@ -160,6 +163,15 @@ export function demoRouter(load: () => Promise<Directory>, secure: boolean, db?:
     return data;
   }
   router.get('/directory', async (_req, res, next) => { try { res.json(await visibleDirectory(res.locals.session)); } catch (e) { next(e); } });
+  router.get('/assistant', (_req, res) => res.json({ mode: provider ? 'llm' : 'demo' }));
+  router.post('/assistant', async (req, res) => {
+    const session = res.locals.session as Session;
+    await ask(
+      req, res, privateId(String(res.locals.key)),
+      session.kind === 'registered' ? 'account:' + session.personId : undefined,
+      session.personId, () => visibleDirectory(session),
+    );
+  });
   router.get('/progress', async (_req, res, next) => {
     try {
       const session = res.locals.session as Session;

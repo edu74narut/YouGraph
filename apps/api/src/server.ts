@@ -1,3 +1,4 @@
+import { configuredProvider } from './ai/http.js';
 import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +18,7 @@ if (isProduction && !existsSync(new URL('../../web/dist/index.html', import.meta
 const db = connectDatabase(config.DATABASE_URL);
 const app = createApp({
   isProduction,
+  assistantProvider: configuredProvider(process.env),
   db,
   webDist: isProduction ? webDist : undefined,
   loadDirectory: () => loadDirectory(db),

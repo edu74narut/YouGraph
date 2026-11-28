@@ -1,3 +1,4 @@
+import type { AssistantResponse } from '@yougraph/contracts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { directorySchema, personaSchema, identities } from '@yougraph/contracts';
 import type { Persona } from '@yougraph/contracts';
@@ -177,6 +178,7 @@ export function App() {
     [persistentAccount, setPersistentAccount] = useState(false),
     [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false);
+  const [evidence, setEvidence] = useState<AssistantResponse['highlights']>();
   const [directory, setDirectory] = useState<DirectoryState>({ status: 'loading' }),
     [error, setError] = useState('');
   const [[page, id], setRoute] = useState(route),
@@ -261,6 +263,7 @@ export function App() {
       setAccountPersonId(null);
       setPersistentAccount(false);
       setHits([]);
+      setEvidence(undefined);
       setSelected('');
       setError('Sua sessão expirou. Escolha uma identidade para entrar novamente.');
     };
@@ -319,6 +322,7 @@ export function App() {
     setDirectory({ status: 'loading' });
     setError('');
     setHits([]);
+    setEvidence(undefined);
     location.hash = '';
   }
   if (loading)
@@ -332,7 +336,14 @@ export function App() {
   const ownId = accountPersonId ?? identities[role].personId,
     own = data?.people.find((p) => p.id === ownId);
   const area = page === 'area' ? regions.find((r) => r.id === id) : undefined;
-  const isMap = !page || page === 'universo' || !!area;
+  const evidenceView = page === 'evidencias' && evidence;
+  const isMap = !page || page === 'universo' || !!area || !!evidenceView;
+  function restoreUniverse() {
+    setEvidence(undefined);
+    setHits([]);
+    setSelected('');
+    location.hash = '/universo';
+  }
   const person = data?.people.find((p) => p.id === id);
   const preview = data?.people.find((p) => p.id === selected);
   const nav = [
@@ -389,10 +400,11 @@ export function App() {
       ) : (
         <>
           {isMap ? (
-            <main className="scene" key={area?.id ?? 'home'}>
+            <main className="scene" key={evidenceView ? 'evidence' : (area?.id ?? 'home')}>
               <Space
                 data={data}
-                area={area?.id}
+                area={evidenceView ? 'evidence' : area?.id}
+                evidence={evidenceView || undefined}
                 kind={kind}
                 selected={selected}
                 hits={hits}
@@ -403,12 +415,22 @@ export function App() {
                 }}
               />
               <div className="scene-head">
-                {area ? <a href="#/universo">← Universo</a> : <small>YouShop / Universo</small>}
-                <h1>{area?.name ?? 'Universo organizacional'}</h1>
+                {evidenceView ? (
+                  <button onClick={restoreUniverse}>Restaurar universo</button>
+                ) : area ? (
+                  <a href="#/universo">← Universo</a>
+                ) : (
+                  <small>YouShop / Universo</small>
+                )}
+                <h1>
+                  {evidenceView ? 'Grafo de evidências' : (area?.name ?? 'Universo organizacional')}
+                </h1>
                 <p>
-                  {area
-                    ? 'Explore as relações entre pessoas e conhecimentos.'
-                    : 'Escolha uma constelação para explorar suas conexões.'}
+                  {evidenceView
+                    ? 'Relações e registros da consulta selecionada.'
+                    : area
+                      ? 'Explore as relações entre pessoas e conhecimentos.'
+                      : 'Escolha uma constelação para explorar suas conexões.'}
                 </p>
                 {area && (
                   <div className="filters">
@@ -551,36 +573,26 @@ export function App() {
             </main>
           )}
           <Assistant
-            data={data}
-            onLocate={(id, related) => {
-              const person = data.people.find((p) => p.id === id);
-              const members = new Set(
-                data.memberships.filter((m) => m.projectId === id).map((m) => m.personId),
-              );
-              const team = data.people.filter((p) => members.has(p.id));
-              const target = person ?? team.find((p) => p.departmentId === area?.id) ?? team[0];
-              if (!target) return;
-              const view =
-                !person || related.some((k) => data.projects.some((p) => p.id === k))
-                  ? 'projetos'
-                  : related.length
-                    ? 'competencias'
-                    : 'pessoas';
-              setHits([id, ...related]);
-              setKind(
-                view === 'projetos'
-                  ? 'Projetos'
-                  : view === 'competencias'
-                    ? 'Competências'
-                    : 'Pessoas',
-              );
-              location.hash = '/area/' + target.departmentId + '/' + view;
+            personNames={new Map(data.people.map((p) => [p.id, p.name]))}
+            context={{
+              departmentId: area?.id,
+              personId: preview?.id ?? (page === 'perfil' ? person?.id : undefined),
+              projectId:
+                page === 'projetos' && data.projects.some((p) => p.id === id) ? id : undefined,
+              filter: kind,
             }}
-            onHighlight={(ids) => {
-              setHits(ids);
-              if (area && ids.some((k) => data.projects.some((p) => p.id === k)))
-                setKind('Projetos');
+            onExplore={(result) => {
+              const group = result.highlights;
+              if (!group.people.length && !group.projects.length && !group.skills.length) {
+                if (group.departments[0]) location.hash = '/area/' + group.departments[0];
+                return;
+              }
+              setEvidence(group);
+              setHits([...group.people, ...group.projects, ...group.skills]);
+              setSelected('');
+              location.hash = '/evidencias';
             }}
+            onRestore={restoreUniverse}
           />
         </>
       )}

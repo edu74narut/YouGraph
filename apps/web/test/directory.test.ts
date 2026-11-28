@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { directorySchema, identities } from '@yougraph/contracts';
 import { makeDirectory } from '../../api/prisma/directory';
 import { graph } from '../src/atlas';
-import { retrieve } from '../src/retrieve';
 
 const directory = makeDirectory();
 const people = new Map(directory.people.map((p) => [p.id, p]));
@@ -77,24 +76,21 @@ describe('base sintética e evidências', () => {
       }
     }
   });
-  it('fundamenta React + checkout com as duas evidências, e PostgreSQL com a tecnologia do projeto', () => {
-    const matches = retrieve(directory, 'Quem tem React e participou do checkout?');
-    expect(matches.map((row) => row.id)).toContain('tech-0');
-    for (const row of matches) {
-      expect(people.get(row.id)?.skills).toContain('React');
-      expect(
-        row.related.some(
-          (id) =>
-            projects.get(id)?.name.startsWith('Checkout') &&
-            directory.memberships.some((m) => m.personId === row.id && m.projectId === id),
-        ),
-      ).toBe(true);
-    }
-    const results = retrieve(directory, 'Quais projetos utilizam PostgreSQL?');
-    expect(results.length).toBeGreaterThan(0);
-    expect(results.every((r) => projects.get(r.id)?.technologies.includes('PostgreSQL'))).toBe(
-      true,
+  it('monta a evidência de duas áreas apenas com as participações autorizadas', () => {
+    const candidate = directory.projects[0]!;
+    const team = directory.memberships.filter((m) => m.projectId === candidate.id);
+    const technology = team.find((m) => people.get(m.personId)?.departmentId === 'tech')!;
+    const product = team.find((m) => people.get(m.personId)?.departmentId === 'prod')!;
+    const result = graph(directory, 'evidence', 'Projetos', {
+      people: [technology.personId, product.personId],
+      projects: [candidate.id],
+      skills: [],
+      departments: ['tech', 'prod'],
+      links: [technology, product],
+    });
+    expect(result.nodes.map((node) => node.id)).toEqual(
+      expect.arrayContaining([technology.personId, product.personId, candidate.id]),
     );
-    expect(retrieve(directory, 'Quais projetos usam hologramas?')).toEqual([]);
+    expect(result.links).toHaveLength(2);
   });
 });

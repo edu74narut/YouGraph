@@ -8,6 +8,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest';
 import { livenessSchema, readinessSchema } from '@yougraph/contracts';
 import { makeDirectory } from '../prisma/directory.js';
 import { createApp } from '../src/app.js';
+import { groq } from '../src/ai/provider.js';
 import { readConfig } from '../src/config.js';
 
 type App = ReturnType<typeof createApp>;
@@ -277,5 +278,113 @@ describe('sessões demonstrativas', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('API do assistente', () => {
+  it('usa a sessão efetiva e separa alterações da própria sessão', async () => {
+    const app = createApp({
+      checkDatabase: async () => {},
+      loadDirectory: async () => makeDirectory(),
+    });
+    const call = (path: string, options: Parameters<typeof get>[3] = {}) =>
+      get(app, '/api/demo/' + path, 'application/json', options);
+    const payload = {
+      method: 'POST',
+      body: {
+        question: 'Quais projetos essa pessoa desenvolveu?',
+        context: { personId: 'tech-0' },
+      },
+    };
+    expect((await call('assistant', payload)).status).toBe(401);
+    const login = async () =>
+      String(
+        (await call('session', { method: 'POST', body: { role: 'colaborador' } })).headers[
+          'set-cookie'
+        ],
+      ).split(';')[0]!;
+    const cookie = await login(),
+      other = await login();
+    const contribution = 'Revisão demonstrativa 743F';
+    expect(
+      (
+        await call('contributions', {
+          method: 'POST',
+          cookie,
+          body: { projectId: 'projeto-0', contribution },
+        })
+      ).status,
+    ).toBe(204);
+    const own = await call('assistant', { ...payload, cookie });
+    expect(own.status).toBe(200);
+    expect(own.body).toContain(contribution);
+    expect((await call('assistant', { ...payload, cookie: other })).body).not.toContain(
+      contribution,
+    );
+    const previousTurn = JSON.parse(own.body).turn;
+    const cross = await call('assistant', {
+      method: 'POST',
+      cookie: other,
+      body: { question: 'Mostre no grafo a resposta anterior', context: {}, previousTurn },
+    });
+    expect(JSON.parse(cross.body).evidence).toEqual([]);
+  });
+  it('respeita Retry-After da Groq e mantém a consulta demo explícita', async () => {
+    const transport = vi.fn<typeof fetch>().mockImplementation(async () => Response.json(
+      { error: { code: 'rate_limit_exceeded', message: 'payload privado' } },
+      { status: 429, headers: { 'Retry-After': '20' } },
+    ));
+    const app = createApp({
+      checkDatabase: async () => {},
+      loadDirectory: async () => makeDirectory(),
+      assistantProvider: groq('openai/gpt-oss-20b', 'test-only', transport),
+    });
+    const login = await get(app, '/api/demo/session', 'application/json', {
+      method: 'POST', body: { role: 'colaborador' },
+    });
+    const cookie = String(login.headers['set-cookie']).split(';')[0]!;
+    const ask = (mode: 'auto' | 'demo') => get(app, '/api/demo/assistant', 'application/json', {
+      method: 'POST', cookie, body: { question: 'Quem tem React?', context: {}, mode },
+    });
+    const result = await ask('auto');
+    expect(result.status).toBe(429);
+    expect(result.headers['retry-after']).toBe('20');
+    expect(JSON.parse(result.body)).toEqual({ error: 'assistant_provider_rate_limit' });
+    expect((await ask('auto')).status).toBe(429);
+    expect(JSON.parse((await ask('demo')).body).mode).toBe('demo');
+    expect(transport).toHaveBeenCalledTimes(1);
+  });
+
+  it('limita consultas e dá retorno explícito em falha do provedor', async () => {
+    const app = createApp({
+      checkDatabase: async () => {},
+      loadDirectory: async () => makeDirectory(),
+      assistantProvider: {
+        model: 'test',
+        start: () => ({
+          tokens: 0,
+          plan: async () => {
+            throw Error('private upstream payload');
+          },
+          select: async () => null,
+        }),
+      },
+    });
+    const login = await get(app, '/api/demo/session', 'application/json', {
+      method: 'POST',
+      body: { role: 'rh' },
+    });
+    const cookie = String(login.headers['set-cookie']).split(';')[0]!;
+    const ask = (mode: 'auto' | 'demo') =>
+      get(app, '/api/demo/assistant', 'application/json', {
+        method: 'POST',
+        cookie,
+        body: { question: 'Quem tem React?', context: {}, mode },
+      });
+    const failed = await ask('auto');
+    expect(failed.status).toBe(503);
+    expect(failed.body).not.toContain('private upstream payload');
+    for (let i = 0; i < 4; i++) expect(JSON.parse((await ask('demo')).body).mode).toBe('demo');
+    expect((await ask('demo')).status).toBe(429);
   });
 });

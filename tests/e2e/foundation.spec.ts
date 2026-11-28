@@ -175,3 +175,19 @@ test('registra Home e cinco escalas com os controles fixos', async ({ page }, te
     });
   }
 });
+
+test('abre evidências de Tecnologia e Produto no mesmo grafo', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explorar universo' }).click();
+  await page.getByRole('button', { name: 'Abrir YouGraph AI' }).click();
+  await page
+    .getByLabel('O que você quer explorar?')
+    .fill('Quais colaboradores de Tecnologia e Produto já trabalharam juntos?');
+  await page.getByRole('button', { name: 'Consultar registros' }).click();
+  await page.getByRole('button', { name: 'Ver no grafo' }).click();
+  await expect(page.getByRole('heading', { name: 'Grafo de evidências' })).toBeVisible();
+  await page.getByText('Lista', { exact: true }).click();
+  await expect(page.locator('.node-list button').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Restaurar universo' }).click();
+  await expect(page.getByRole('heading', { name: 'Universo organizacional' })).toBeVisible();
+});

@@ -899,6 +899,15 @@ td {
   .deep-sky { background-image: url('./assets/deep-sky-portrait.webp'); }
 }
 
+.ask .locate { display: inline-block; margin-inline-end: .75rem; }
+.ask form { margin-block: .85rem; }
+.ask .form-actions { margin-top: 8px; }
+.ask-header { display: flex; align-items: start; flex-wrap: wrap; gap: 8px 14px; justify-content: space-between; }
+.ask-header h2 { margin: 0 0 5px; }
+.ask-suggestions { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.ask-suggestions button { min-height: 36px; text-align: start; }
+.scene-head > button { pointer-events: auto; }
+
 /* Shared F02 form controls */
 .field {
   display: block;
@@ -990,6 +999,7 @@ td {
   .profile-head { gap: 12px; }
   .profile-head .initials { width: 52px; height: 52px; font-size: 1.1rem; }
   .profile-nav button { min-height: 44px; }
+  .ask { padding: 16px; }
   .skill-chip button { min-height: 44px; }
   .skill-editor { grid-template-columns: 1fr; }
   .skill-editor .primary { width: 100%; }

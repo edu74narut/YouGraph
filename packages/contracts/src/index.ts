@@ -70,3 +70,5 @@ export const identities = {
   Persona,
   { personId: string; name: string; title: string; area: string }
 >;
+
+export * from './assistant.js';

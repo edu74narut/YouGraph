@@ -1,4 +1,4 @@
-import type { Directory } from '@yougraph/contracts';
+import type { AssistantResponse, Directory } from '@yougraph/contracts';
 
 export const regions = [
   {
@@ -70,8 +70,15 @@ export interface AtlasLink {
   a: AtlasNode;
   b: AtlasNode;
 }
-export function graph(data: Directory, area: string, kind: Kind) {
-  const people = data.people.filter((p) => p.departmentId === area);
+export function graph(
+  data: Directory,
+  area: string,
+  kind: Kind,
+  evidence?: AssistantResponse['highlights'],
+) {
+  const people = data.people.filter((p) =>
+    evidence ? evidence.people.includes(p.id) : p.departmentId === area,
+  );
   const ids = new Set(people.map((p) => p.id));
   const members = data.memberships.filter((m) => ids.has(m.personId));
   const rng = random(713);
@@ -100,7 +107,20 @@ export function graph(data: Directory, area: string, kind: Kind) {
     links.push({ a: byId.get(a)!, b: byId.get(b)! });
   }
   people.forEach((p) => add(p.id, p.name, 'person'));
-  if (kind === 'Competências') {
+  if (evidence) {
+    for (const project of data.projects.filter((p) => evidence.projects.includes(p.id)))
+      add(project.id, project.name, 'project');
+    for (const skill of evidence.skills) add(skill, skill, 'skill');
+    for (const relation of evidence.links) {
+      if (byId.has(relation.personId) && byId.has(relation.projectId))
+        link(relation.personId, relation.projectId);
+    }
+    for (const p of people)
+      for (const skill of p.skills) if (evidence.skills.includes(skill)) link(p.id, skill);
+    for (const p of data.projects)
+      if (evidence.projects.includes(p.id))
+        for (const skill of p.technologies) if (evidence.skills.includes(skill)) link(p.id, skill);
+  } else if (kind === 'Competências') {
     for (const p of people)
       for (const skill of p.skills) {
         add(skill, skill, 'skill');

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { PrismaClient } from '../src/generated/prisma/client.js';
 import { createApp } from '../src/app.js';
 import { makeDirectory } from '../prisma/directory.js';
+import { knowledge } from '../src/ai/retrieval.js';
 
 function request(app: ReturnType<typeof createApp>, url: string, options: { method?: string; cookie?: string; body?: unknown } = {}) {
   return new Promise<{ status: number; headers: ReturnType<ServerResponse['getHeaders']>; body: string }>((resolve, reject) => {
@@ -86,11 +87,14 @@ describe('contas persistentes (Prisma contract)', () => {
     expect(shared.people.some((p: any) => p.id === own.id)).toBe(true);
     const restoredOwner = JSON.parse((await request(f.app(), '/api/demo/directory', { cookie })).body);
     expect(restoredOwner.people.find((p: any) => p.id === own.id).isShared).toBe(true);
+    const assistant = knowledge(shared, 'tech-0', {});
+    expect(assistant.run('findPeople', { name: 'Joana Exemplo' }).some((row) => row.personIds.includes(own.id))).toBe(true);
     await request(live, '/api/demo/me', { method: 'PATCH', cookie, body: { isShared: false } });
     const unshared = JSON.parse((await request(live, '/api/demo/directory', { cookie: demoCookie })).body);
     expect(unshared.people).toHaveLength(150);
     expect(unshared.people.some((p: any) => p.id === own.id)).toBe(false);
     expect(unshared.memberships.some((m: any) => m.personId === own.id)).toBe(false);
+    expect(knowledge(unshared, 'tech-0', {}).run('findPeople', { name: 'Joana Exemplo' })).toEqual([]);
     expect(JSON.parse((await request(live, '/api/demo/directory', { cookie })).body).people.some((p: any) => p.id === own.id)).toBe(true);
   });
   it('rejeita entrada inválida e impede edição de campos de outra pessoa', async () => {
@@ -109,7 +113,33 @@ describe('contas persistentes (Prisma contract)', () => {
     const own = state.people.find((p: any) => p.name === 'Joana Exemplo');
     expect(own).toMatchObject({ isShared: true, bio: 'Trabalho com produtos digitais', skills: ['React'], mentorSkills: ['React'] });
     expect(state.memberships).toContainEqual({ personId: own.id, projectId: 'projeto-0', contribution: 'Implementei uma etapa de integração' });
+    const assistant = knowledge(state, own.id, {});
+    expect(assistant.run('findPeople', { name: 'Joana Exemplo' }).map((e) => e.personIds)).toContainEqual([own.id]);
+    expect(assistant.run('findProjects', { keyword: 'etapa de integração' }).some((e) => e.personIds.includes(own.id))).toBe(true);
+    expect(assistant.run('findMentorship', { skill: 'React' }).some((e) => e.personIds.includes(own.id))).toBe(true);
     expect((await f.request('account', { method: 'DELETE', cookie })).status).toBe(204);
+  });
+  it('mantém o turno por sessão e aplica a cota à conta em novas sessões', async () => {
+    const live = fixture().app();
+    const call = (path: string, options: Parameters<typeof request>[2] = {}) =>
+      request(live, '/api/demo/' + path, options);
+    const created = await call('register', { method: 'POST', body: registration() });
+    const firstCookie = String(created.headers['set-cookie']).split(';')[0]!;
+    const login = await call('session', {
+      method: 'POST', body: { email: 'novo@example.test', password: 'senha-forte-2026' },
+    });
+    const secondCookie = String(login.headers['set-cookie']).split(';')[0]!;
+    const ask = (cookie: string, question: string, previousTurn?: string) => call('assistant', {
+      method: 'POST', cookie, body: { question, context: {}, mode: 'demo', previousTurn },
+    });
+    const previous = JSON.parse((await ask(firstCookie, 'Quem tem React e participou do checkout?')).body);
+    expect(previous.evidence.length).toBeGreaterThan(0);
+    const question = 'Mostre no grafo as conexões relacionadas.';
+    expect(JSON.parse((await ask(firstCookie, question, previous.turn)).body).highlights).toEqual(previous.highlights);
+    expect(JSON.parse((await ask(secondCookie, question, previous.turn)).body).evidence).toEqual([]);
+    expect((await ask(secondCookie, 'Quem tem React?')).status).toBe(200);
+    expect((await ask(firstCookie, 'Quem tem React?')).status).toBe(200);
+    expect((await ask(secondCookie, 'Quem tem React?')).status).toBe(429);
   });
   it('rejeita confirmação de senha inválida e campos de privilégio no cadastro', async () => {
     const f = fixture();

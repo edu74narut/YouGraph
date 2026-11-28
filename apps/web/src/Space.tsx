@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Directory } from '@yougraph/contracts';
+import type { AssistantResponse, Directory } from '@yougraph/contracts';
 import { graph, normalize, random, regions } from './atlas';
 import { graphPainter, denseGraphPainter, type Target } from './graphPainter';
 import { Camera } from './camera';
@@ -9,6 +9,7 @@ const hues = ['#a9ef16', '#8edbff', '#ffbc6b', '#b79aff', '#63e4d1', '#ff91bc'];
 import { createDepartmentIcons } from './departmentIcon';
 interface Props {
   data?: Directory;
+  evidence?: AssistantResponse['highlights'];
   area?: string;
   kind?: Kind;
   selected?: string;
@@ -20,6 +21,7 @@ interface Props {
 const emptyHits: string[] = [];
 export function Space({
   data,
+  evidence,
   area,
   kind = 'Pessoas',
   selected,
@@ -38,7 +40,10 @@ export function Space({
   const [paused, setPaused] = useState(false);
   const latest = useRef({ selected, query, hits, onPick, onTravel, paused });
   latest.current = { selected, query, hits, onPick, onTravel, paused };
-  const layout = useMemo(() => (data && area ? graph(data, area, kind) : null), [data, area, kind]);
+  const layout = useMemo(
+    () => (data && area ? graph(data, area, kind, evidence) : null),
+    [data, area, kind, evidence],
+  );
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;

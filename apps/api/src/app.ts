@@ -1,3 +1,4 @@
+import type { Provider } from './ai/provider.js';
 import { ZodError } from 'zod';
 import { join } from 'node:path';
 import express from 'express';
@@ -10,6 +11,7 @@ import { demoRouter } from './demo.js';
 import type { PrismaClient } from './generated/prisma/client.js';
 
 interface AppOptions {
+  assistantProvider?: Provider;
   loadDirectory?: () => Promise<Directory>;
   checkDatabase: () => Promise<void>;
   webDist?: string;
@@ -23,6 +25,7 @@ const internalError = apiErrorSchema.parse({ error: 'internal_error' });
 
 export function createApp({
   checkDatabase,
+  assistantProvider,
   webDist,
   loadDirectory,
   isProduction = false,
@@ -67,7 +70,7 @@ export function createApp({
   });
 
   if (loadDirectory)
-    app.use('/api/demo', demoRouter(loadDirectory, isProduction, db));
+    app.use('/api/demo', demoRouter(loadDirectory, isProduction, assistantProvider, db));
 
   app.use('/api', (_request, response) => {
     response.status(404).json(notFound);
