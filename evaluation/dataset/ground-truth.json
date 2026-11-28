@@ -335,18 +335,14 @@
       "ids": [
         "projeto-35"
       ],
-      "ownerGoal": "tech-0",
-      "goalText": "Aprofundar minha prática em APIs",
-      "targetSkill": "APIs"
+      "ownerGoal": "tech-0"
     },
     "D02": {
       "entity": "projects",
       "ids": [
         "projeto-11"
       ],
-      "ownerGoal": "prod-2",
-      "goalText": "Aprofundar minha prática em JTBD",
-      "targetSkill": "JTBD"
+      "ownerGoal": "prod-2"
     },
     "D03": {
       "entity": "projects",

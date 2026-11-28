@@ -93,7 +93,6 @@ class Catalog:
         if rule is None:
             return {'entity': None, 'ids': []}
         owner = OWNER[case['role']]
-        target = rule.get('skill')
         if rule.get('legacyGoal'):
             target = self.people[owner]['goal'].removeprefix('Aprofundar minha prática em ')
         else:
@@ -126,7 +125,7 @@ class Catalog:
         assert case['expected']['status'] == 'answered' or not ids, (case['id'], ids)
         output = {'entity': entity, 'ids': sorted(ids)}
         if rule.get('legacyGoal'):
-            output.update(ownerGoal=owner, goalText=self.people[owner]['goal'], targetSkill=target)
+            output.update(ownerGoal=owner)
         if rule.get('team') or rule.get('cross'):
             output['teamAreas'] = rule.get('team') or []
             output['minAreas'] = len(rule['team']) if rule.get('team') else 2
