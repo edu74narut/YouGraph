@@ -1,0 +1,33 @@
+{
+  "dateUtc": "2026-11-28",
+  "implementationCommit": "f7de65c2085c5b81a25f92f8da3e1e4c3dfa7797",
+  "environment": { "platform": "linux/x64", "node": "22.23.1", "pnpm": "12.23.0", "postgresBinary": "18.6" },
+  "standard": {
+    "command": "pnpm check",
+    "status": "passed",
+    "openSpecValid": 14,
+    "build": "passed",
+    "typecheck": "passed",
+    "prisma": "passed",
+    "testFilesPassed": 9,
+    "testFilesSkipped": 1,
+    "testsPassed": 104,
+    "testsFailed": 0,
+    "testsSkipped": 2
+  },
+  "composeConfig": { "command": "docker compose config --quiet", "status": "passed" },
+  "postgres": {
+    "status": "blocked",
+    "testsExecuted": 0,
+    "attempt": "initdb em diretório descartável e pg_ctl -h 127.0.0.1 -p 55439; docker info",
+    "observed": "initdb passou; postgres não conseguiu criar socket TCP (Operation not permitted); Docker sem acesso ao socket."
+  },
+  "browser": {
+    "status": "blocked",
+    "testsExecuted": 0,
+    "attempt": "pnpm test:e2e; npm --prefix tests/e2e install offline e online; Vite; Impeccable shot em 1366 px e 390 px",
+    "observed": "Playwright ausente (exit 127); instalação sem cache e registry EAI_AGAIN; Vite listen EPERM; Brave setsockopt bloqueado."
+  },
+  "assistantSmokeLocal": { "command": "AI_SMOKE_URL=http://127.0.0.1:3000 node scripts/ai-smoke.mjs", "status": "blocked", "transportCode": "EPERM" },
+  "publicSmoke": { "command": "node evaluation/scripts/smoke.mjs --public", "status": "blocked", "httpResponses": 0, "attempts": 6, "transportCode": "EAI_AGAIN" }
+}

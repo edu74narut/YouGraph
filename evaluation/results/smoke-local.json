@@ -1,0 +1,30 @@
+{
+  "dateUtc": "2026-11-28T16:08:16.990Z",
+  "target": "local",
+  "results": [
+    {
+      "id": "web",
+      "pass": false,
+      "httpResponseReceived": false,
+      "transportCode": "EPERM"
+    },
+    {
+      "id": "favicon",
+      "pass": false,
+      "httpResponseReceived": false,
+      "transportCode": "EPERM"
+    },
+    {
+      "id": "web_live_rewrite",
+      "pass": false,
+      "httpResponseReceived": false,
+      "transportCode": "EPERM"
+    },
+    {
+      "id": "web_ready_rewrite",
+      "pass": false,
+      "httpResponseReceived": false,
+      "transportCode": "EPERM"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "dateUtc": "2026-11-28T16:08:16.690Z",
+  "target": "public",
+  "results": [
+    {
+      "id": "web",
+      "pass": false,
+      "httpResponseReceived": false,
+      "transportCode": "EAI_AGAIN"
+    },
+    {
+      "id": "favicon",
+      "pass": false,
+      "httpResponseReceived": false,
+      "transportCode": "EAI_AGAIN"
+    },
+    {
+      "id": "web_live_rewrite",
+      "pass": false,
+      "httpResponseReceived": false,
+      "transportCode": "EAI_AGAIN"
+    },
+    {
+      "id": "web_ready_rewrite",
+      "pass": false,
+      "httpResponseReceived": false,
+      "transportCode": "EAI_AGAIN"
+    },
+    {
+      "id": "api_live",
+      "pass": false,
+      "httpResponseReceived": false,
+      "transportCode": "EAI_AGAIN"
+    },
+    {
+      "id": "api_ready",
+      "pass": false,
+      "httpResponseReceived": false,
+      "transportCode": "EAI_AGAIN"
+    }
+  ]
+}
