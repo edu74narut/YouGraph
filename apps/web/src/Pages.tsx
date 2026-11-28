@@ -243,8 +243,8 @@ export function Profile({
         <p>{person.certificate || 'Nenhuma certificação informada.'}</p>
       </section>
       <section hidden={section !== 'Visão geral'}>
-        <h2>Objetivo compartilhado</h2>
-        <p>{person.goal || 'Nenhum objetivo profissional informado.'}</p>
+        <h2>{own ? 'Objetivo profissional' : 'Objetivo compartilhado'}</h2>
+        <p>{person.goal || (own ? 'Nenhum objetivo profissional informado.' : 'Nenhum objetivo compartilhado.')}</p>
         {person.mentor && (
           <p>{mentorSkills.length
             ? 'Disponível para mentoria em ' + mentorSkills.join(', ') + '.'
@@ -302,7 +302,7 @@ export function Projects({
   const project = data.projects.find((p) => p.id === id);
   const participants = data.memberships.filter((m) => m.projectId === project?.id);
   const departmentName = (departmentId?: string | null) =>
-    data.departments.find((d) => d.id === departmentId)?.name ?? 'Área responsável não informada';
+    data.departments.find((d) => d.id === departmentId)?.name ?? 'Não informada';
   const graph = project ? projectEvidence(data, [project.id]) : undefined;
   const terms = normalize(query).split(/\s+/).filter(Boolean);
   const list = data.projects.filter((p) => {
@@ -333,7 +333,14 @@ export function Projects({
             )}
           </div>
           {!!graph?.departments.length && (
-            <p><strong>Áreas com participação visível</strong> · {graph.departments.map(departmentName).join(', ')}</p>
+            <div>
+              <p><strong>Áreas com participação visível</strong></p>
+              <div className="tags">
+                {graph.departments.map((departmentId) => (
+                  <a key={departmentId} href={'#/area/' + departmentId}>{departmentName(departmentId)}</a>
+                ))}
+              </div>
+            </div>
           )}
           {!participants.length && <p className="empty-state">Nenhuma contribuição registrada para este projeto.</p>}
           {participants.map((m) => (
@@ -425,124 +432,6 @@ export function Skills({ data }: { data: Directory }) {
             ))}
         </section>
       )}
-    </article>
-  );
-}
-export function Career({ person, data, persistent, refresh }: { person: Person; data: Directory; persistent: boolean; refresh: () => Promise<void> }) {
-  const [progress, setProgress] = useState<number | null>(null),
-    [progressFailed, setProgressFailed] = useState(false),
-    [feedback, setFeedback] = useState<{ area: 'goal' | 'progress' | 'mentor'; text: string; error?: boolean }>(),
-    [saving, setSaving] = useState<'goal' | 'progress' | 'mentor'>();
-  const mentorOptions = persistent
-    ? [...new Set([...data.people.flatMap((p) => p.skills), ...data.projects.flatMap((p) => p.technologies)])]
-        .sort((a, b) => a.localeCompare(b, 'pt'))
-    : [];
-
-  function feedbackFor(area: 'goal' | 'progress' | 'mentor') {
-    if (feedback?.area !== area) return null;
-    return (
-      <p role={feedback.error ? 'alert' : 'status'} className={'form-feedback ' + (feedback.error ? 'error' : 'success')}>
-        {feedback.text}
-      </p>
-    );
-  }
-  useEffect(() => {
-    api('progress')
-      .then((r) => setProgress(r.progress))
-      .catch(() => setProgressFailed(true));
-  }, []);
-  return (
-    <article className="paper">
-      <small>Desenvolvimento profissional</small>
-      <h1>Minha carreira</h1>
-      <form
-        onSubmit={async (e) => {
-          e.preventDefault();
-          setSaving('goal');
-          setFeedback(undefined);
-          try {
-            await api('me', 'PATCH', { goal: new FormData(e.currentTarget).get('goal') });
-            await refresh();
-            setFeedback({ area: 'goal', text: 'Objetivo atualizado.' });
-          } catch {
-            setFeedback({ area: 'goal', text: 'Falha ao salvar o objetivo.', error: true });
-          } finally { setSaving(undefined); }
-        }}
-      >
-        <label className="field">
-          <span>Objetivo profissional</span>
-          <input name="goal" required maxLength={200} defaultValue={person.goal} />
-        </label>
-        <button className="primary" disabled={!!saving}>{saving === 'goal' ? 'Salvando…' : 'Salvar objetivo'}</button>
-        {feedbackFor('goal')}
-      </form>
-      <section>
-        <h2>Trilha de desenvolvimento</h2>
-        {progress === null && <p role={progressFailed ? 'alert' : 'status'}>{progressFailed ? 'Não foi possível consultar o progresso.' : 'Carregando progresso…'}</p>}
-        {progress !== null && <p>{progress} de 3 etapas concluídas</p>}
-        <ol className="tree">
-          {[
-            'Explorar ' + (person.skills[0] ?? 'uma competência do seu interesse'),
-            'Praticar ' + (person.skills[1] ?? person.skills[0] ?? 'uma nova competência'),
-            'Compartilhar aprendizados',
-          ].map((s, i) => (
-            <li key={s}>
-              <button
-                aria-pressed={progress !== null && progress > i}
-                onClick={async () => {
-                  const next = progress === i + 1 ? i : i + 1;
-                  try {
-                    setSaving('progress');
-                    setFeedback(undefined);
-                    await api('me', 'PATCH', { progress: next });
-                    setProgress(next);
-                    setFeedback({ area: 'progress', text: 'Progresso atualizado.' });
-                  } catch {
-                    setFeedback({ area: 'progress', text: 'Falha ao salvar progresso.', error: true });
-                  } finally { setSaving(undefined); }
-                }}
-                disabled={progress === null || !!saving}
-              >
-                {s}
-              </button>
-            </li>
-          ))}
-        </ol>
-        {saving === 'progress' && <p className="form-feedback" role="status">Salvando progresso…</p>}
-        {feedbackFor('progress')}
-      </section>
-      <section>
-        <h2>Mentoria voluntária</h2>
-        {persistent ? (
-          <form onSubmit={async (e) => {
-            e.preventDefault();
-            const skills = String(new FormData(e.currentTarget).get('mentorSkills'))
-              .split(',').map((skill) => skill.trim()).filter(Boolean);
-            setSaving('mentor');
-            setFeedback(undefined);
-            try {
-              await api('me', 'PATCH', { mentorSkills: skills });
-              await refresh();
-              setFeedback({ area: 'mentor', text: skills.length ? 'Oferta de mentoria atualizada.' : 'Oferta de mentoria removida.' });
-            } catch {
-              setFeedback({ area: 'mentor', text: 'Falha ao atualizar mentoria. Confira se as competências existem no catálogo.', error: true });
-            } finally {
-              setSaving(undefined);
-            }
-          }}>
-            <label className="field">
-              <span>Competências para mentoria</span>
-              <input name="mentorSkills" list="mentor-skills" aria-describedby="mentor-help" defaultValue={person.mentorSkills?.join(', ') ?? ''} maxLength={500} />
-            </label>
-            <datalist id="mentor-skills">
-              {mentorOptions.map((skill) => <option value={skill} key={skill} />)}
-            </datalist>
-            <p id="mentor-help" className="field-hint">Informe competências do catálogo, separadas por vírgulas. Deixe vazio para remover a oferta.</p>
-            <button className="primary" disabled={!!saving}>{saving === 'mentor' ? 'Salvando…' : 'Salvar disponibilidade'}</button>
-            {feedbackFor('mentor')}
-          </form>
-        ) : <p className="empty-state">A disponibilidade para mentoria pode ser editada em um perfil persistente.</p>}
-      </section>
     </article>
   );
 }

@@ -112,7 +112,8 @@ export function graph(
       add(project.id, project.name, 'project');
     for (const skill of evidence.skills) add(skill, skill, 'skill');
     for (const relation of evidence.links) {
-      if (byId.has(relation.personId) && byId.has(relation.projectId))
+      if (byId.has(relation.personId) && byId.has(relation.projectId)
+        && members.some((m) => m.personId === relation.personId && m.projectId === relation.projectId))
         link(relation.personId, relation.projectId);
     }
     for (const p of people)

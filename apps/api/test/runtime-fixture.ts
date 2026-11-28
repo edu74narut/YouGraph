@@ -26,9 +26,10 @@ export function runtimeFixture(now = Date.now, revokeAccount?: (hash: string) =>
       const row = demos.get(hash);
       return row && +row.expiresAt > now() ? structuredClone(row) : undefined;
     },
-    async editDemo(hash, patch) {
+    async editDemo(hash, edit) {
       const row = demos.get(hash);
       if (!row || +row.expiresAt <= now()) return false;
+      const patch = typeof edit === 'function' ? edit(row.changes) : edit;
       const contributions = { ...row.changes.contributions, ...patch.contributions };
       row.changes = { ...row.changes, ...patch, contributions };
       return true;

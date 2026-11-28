@@ -34,8 +34,14 @@ export interface Turn {
   ids: string[];
 }
 const unique = <T>(values: T[]) => [...new Set(values)];
-export const isGraphFollowUp = (question: string) =>
-  /(?:graf|conex).*(anterior|resposta|relacionad)|(?:mostr|exib|abr).*(conex|result).*(graf)/.test(normalize(question));
+export function isGraphFollowUp(question: string) {
+  const q = normalize(question);
+  return !/\bentre\b/.test(q)
+    && /(?:graf|conex).*(anterior|resposta|relacionad)|(?:mostr|exib|abr).*(conex|result).*(graf)/.test(q);
+}
+export const isCareerQuestion = (question: string) =>
+  /\b(meu objetivo|minha carreira|meu desenvolvimento|competencias que (?:desejo|quero) desenvolver)\b/.test(normalize(question));
+
 function makeResponse(
   mode: 'demo' | 'llm',
   status: AssistantResponse['status'],
@@ -125,7 +131,9 @@ export async function answerQuery(
   }
   const privatePerson = (id: string) => data.people.some((p) => p.id === id && p.isShared === false);
   const shareable = (row: Evidence) => row.type !== 'goal' && !row.personIds.some(privatePerson);
-  const sharedPrevious = previousRows.filter(shareable);
+  const previousCareer = last?.call?.name === 'findDevelopment' && !last.call.args.skill;
+  const sharedPrevious = previousCareer ? [] : previousRows.filter(shareable);
+  const careerPrompt = isCareerQuestion(question);
   const otherDepartment = /outro departamento|outra area/.test(normalized)
     ? context.departmentId ?? data.people.find((p) => p.id === context.personId)?.departmentId
       ?? data.people.find((p) => p.id === previousPeople[0] && previousPeople.length === 1)?.departmentId
@@ -151,7 +159,14 @@ export async function answerQuery(
     toolCalls = 1;
   } else if (graphFollowUp) {
     mode = 'demo';
-  } else if (mode === 'demo' || !provider) {
+  } else if (careerPrompt) {
+    mode = 'demo';
+    call = { name: 'findDevelopment', args: {} };
+    evidence = local.run(call.name, call.args);
+    framing = 'development';
+    toolCalls = 1;
+  } else if (mode === 'demo' || !provider || (previousCareer && previousRows.length > 0)) {
+    mode = 'demo';
     if (topicReference && skill && otherDepartment) {
       call = { name: 'findPeople', args: { skill, excludeDepartment: otherDepartment } };
     } else if (topicReference && skill && /aprender|orient|mentor|ajudar/.test(normalized)) {
@@ -201,8 +216,11 @@ export async function answerQuery(
       throw error;
     }
     toolCalls = 1;
-    const candidates = retrieved.filter(shareable).slice(0, 8);
-    const localOnly = retrieved.filter((row) => !shareable(row));
+    const careerData = call.name === 'findDevelopment' && !call.args.skill;
+    const candidates = careerData ? [] : retrieved.filter(shareable).slice(0, 8);
+    const localOnly = careerData ? retrieved : retrieved.filter((row) => !shareable(row));
+    if (careerData) framing = 'development';
+    if (collaboration && !candidates.length) mode = 'demo';
     if (candidates.length) {
       try {
         const selection = selectionSchema.parse(

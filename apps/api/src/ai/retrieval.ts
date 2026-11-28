@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import {
   evidenceSchema,
+  goalSkills,
+  offeredSkills,
   type AssistantContext,
   type Directory,
   type Evidence,
@@ -164,7 +166,7 @@ export function knowledge(data: Directory, owner: string, context: AssistantCont
         )
           continue;
         if (tool === 'findMentorship') {
-          const offered = p.mentorSkills?.length ? p.mentorSkills : p.mentor && p.skills[0] ? [p.skills[0]] : [];
+          const offered = offeredSkills(p);
           const matching = offered.filter((offeredSkill) => !skill || same(offeredSkill, skill));
           if (matching.length) personFact(p, 'Oferta voluntária em ' + matching.join(', '), matching);
         } else if (selectedProjects) {
@@ -320,28 +322,39 @@ export function knowledge(data: Directory, owner: string, context: AssistantCont
       }
     } else {
       const p = personMap.get(owner);
-      const target =
-        skill ??
-        [...skillNames]
-          .sort((a, b) => b.length - a.length)
-          .find((s) => p?.goal && contains(p.goal, s));
-      if (!target || !p) return [];
-      if (!skill)
+      const targets = skill ? [skill] : p?.careerSkills?.length
+        ? p.careerSkills : goalSkills(p?.goal ?? '', skillNames);
+      if (!p || !targets.length) return [];
+      if (!skill && p.goal)
         push('goal', 'goal:' + p.id, 'Seu objetivo profissional', p.goal, {
           personIds: [p.id],
-          skills: [target],
+          skills: targets,
         });
-      for (const project of data.projects
-        .filter((pr) => pr.technologies.some((s) => same(s, target)))
-        .slice(0, 3))
-        projectFact(project, 'Possibilidade de prática com ' + target + ' · ' + project.status);
-      result.push(...run('findMentorship', { skill: target }).slice(0, 3));
-      if (!result.length || (result.length === 1 && !skill))
-        push(
+      for (const project of data.projects.filter((pr) =>
+        pr.technologies.some((s) => targets.some((term) => same(term, s)))).slice(0, 3))
+        projectFact(project, 'Tecnologias registradas: ' + project.technologies.join(', ') + ' · ' + project.status);
+      const mentors = new Map<string, Evidence>();
+      for (const target of targets) {
+        for (const row of run('findMentorship', { skill: target })) {
+          if (row.personIds.includes(owner)) continue;
+          const prior = mentors.get(row.id);
+          const skills = [...new Set([...(prior?.skills ?? []), ...row.skills])];
+          mentors.set(row.id, { ...row, skills, detail: 'Oferta voluntária em ' + skills.join(', ') });
+        }
+      }
+      result.push(...[...mentors.values()].slice(0, 3));
+      for (const person of data.people.filter((candidate) => candidate.id !== owner
+        && !mentors.has('person:' + candidate.id)
+        && candidate.skills.some((name) => targets.some((term) => same(term, name)))).slice(0, 2)) {
+        const matches = person.skills.filter((name) => targets.some((term) => same(term, name)));
+        personFact(person, 'Competências registradas: ' + matches.join(', '), matches);
+      }
+      if (result.length === 0 || result.every((row) => row.type === 'goal'))
+        for (const target of targets) push(
           'skill',
           'skill:' + target,
           target,
-          'Competência relacionada. Sem oferta ou projeto correspondente no catálogo consultado.',
+          'O catálogo consultado ainda não tem perfis ou projetos correspondentes a esta competência.',
           { skills: [target] },
         );
     }
@@ -357,13 +370,14 @@ export function collaborationLookup(data: Directory, owner: string, context: Ass
     return position < 0 ? [] : [{ ...d, position }];
   }).sort((a, b) => a.position - b.position);
   const departments = references.map((d) => d.id);
-  const project = data.projects.find((p) => q.includes(normalize(p.name)))?.id ?? context.projectId;
+  const namedProject = data.projects.find((p) => q.includes(normalize(p.name)))?.id;
+  const project = namedProject ?? context.projectId;
   const projectArea = references.find((d) => /projetos? (?:da |do |de )$/.test(q.slice(0, d.position)))?.id;
   const participantArea = references.find((d) => d.id !== projectArea)?.id;
   if (/colabor|trabalh|particip|contribu/.test(q) && /\b(tenho|participei|contribui|colaborei|trabalhei|meus|minhas)\b/.test(q))
     return { name: 'findProjects', args: { person: owner, projectDepartment: projectArea, includeParticipants: true } } as const;
   if (projectArea && participantArea && /colabor|particip|contribu/.test(q))
-    return { name: 'findProjects', args: { projectDepartment: projectArea, department: participantArea } } as const;
+    return { name: 'findProjects', args: { projectDepartment: projectArea, department: participantArea, project: namedProject } } as const;
   if (departments.length >= 2 && /junt|colabor|conex|conect|trabalh/.test(q))
     return { name: 'findCollaboration', args: { departments, project } } as const;
   if (/projetos?/.test(q) && /(?:diferentes|varios|multiplos) (?:departamentos|areas)|(?:departamentos|areas) (?:diferentes|distintas)|interdepartamental/.test(q))

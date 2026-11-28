@@ -41,6 +41,10 @@ export async function api(path: string, method = 'GET', body?: unknown, signal?:
       throw new DirectoryRequestError('Este e-mail já possui uma conta. Entre ou use outro endereço.');
     if (payload?.error === 'invalid_registration')
       throw new DirectoryRequestError('Confira os campos do cadastro e a confirmação da senha.');
+    if (payload?.error === 'career_revision_changed')
+      throw new DirectoryRequestError('A trilha foi alterada em outra aba. Recarregue a página antes de salvar novamente.');
+    if (payload?.error === 'sharing_unavailable')
+      throw new DirectoryRequestError('Compartilhe seu perfil antes de publicar o título do objetivo.');
     if (payload?.error === 'unknown_skill')
       throw new DirectoryRequestError('Selecione uma competência já registrada no catálogo YouGraph.');
     if (payload?.error === 'directory_schema_missing')

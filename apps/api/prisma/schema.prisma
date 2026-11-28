@@ -31,6 +31,8 @@ model Person {
   certificate String
   trajectory String[]
   goal String
+  goalShared Boolean @default(false)
+  careerPlan Json?
   mentor Boolean
   account UserAccount?
   isShared Boolean @default(true)

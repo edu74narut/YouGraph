@@ -31,6 +31,7 @@ function fixture() {
     async create({ data }: any) { people.set(data.id, { ...data }); return data; },
     async findMany({ where }: any) { return [...people.values()].filter((p) => where?.isShared === false && p.isShared === false && p.id !== where.id?.not).map((p) => ({ id: p.id })); },
     async findUnique({ where }: any) { return people.get(where.id) ?? null; },
+    async findUniqueOrThrow({ where }: any) { if (!people.has(where.id)) throw new Error("missing person"); return people.get(where.id); },
     async update({ where, data }: any) { const row = { ...people.get(where.id), ...data }; people.set(where.id, row); return row; },
     async delete({ where }: any) { people.delete(where.id); },
   };
@@ -49,7 +50,7 @@ function fixture() {
     async upsert({ where, create, update }: any) { const key = where.personId_projectId.personId + ':' + where.personId_projectId.projectId; memberships.set(key, { ...(memberships.get(key) ?? create), ...update }); },
     async deleteMany({ where }: any) { for (const [key, m] of memberships) if (m.personId === where.personId) memberships.delete(key); },
   };
-  const db = { person, userAccount, authSession, membership, async $transaction(input: any) { return typeof input === 'function' ? input(db) : Promise.all(input); } } as unknown as PrismaClient;
+  const db = { person, userAccount, authSession, membership, async $queryRaw() {}, async $transaction(input: any) { return typeof input === 'function' ? input(db) : Promise.all(input); } } as unknown as PrismaClient;
   const runtime = runtimeFixture(Date.now, (hash) => authSession.deleteMany({ where: { tokenHash: hash } }));
   const app = () => createApp({ checkDatabase: async () => {}, db, runtime, loadDirectory: async () => {
     const data = makeDirectory();

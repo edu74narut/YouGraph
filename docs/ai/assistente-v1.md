@@ -17,7 +17,7 @@ O assistente opera sobre o diretório autorizado da sessão. A implementação e
 | `getTrajectory` | Registro de trajetória, certificado, competências e até cinco contribuições vinculadas. Busca ambígua devolve as pessoas correspondentes. |
 | `findMentorship` | Ofertas voluntárias no tema registrado em cada oferta. |
 | `findProjects` | Projetos por título, tecnologia, participante, área ou palavra-chave de contribuição. |
-| `findDevelopment` | Competência do objetivo compartilhável do titular ou termo explícito, projetos de prática e ofertas voluntárias. |
+| `findDevelopment` | Competências do objetivo do titular ou termo explícito, perfis, projetos relacionados e ofertas voluntárias. Minha carreira aciona recuperação local identificada como consulta sem LLM. |
 | `findKnowledge` | Departamentos, contagem de pessoas e termos registrados. Para análise de dados, evidencia competências relacionadas do catálogo, com nomes explícitos. |
 
 O DTO exclui contas, e-mails de login, sessões, PDI privado e avaliações. A resposta v1 contém `mode`, `status`, `answer`, `turn`, `evidence`, `highlights`, `graphActions` e `suggestedQuestions`. As ações permitidas são explorar o subgrafo e restaurar o universo. Há links diretos para perfis e projetos e os nós do subgrafo conservam a seleção e a prévia do Canvas. O painel mantém três respostas recentes na memória da página. Não há streaming. Cancelar interrompe a espera HTTP e sinaliza o fetch do provedor. Consultas Prisma já iniciadas seguem o prazo do driver.

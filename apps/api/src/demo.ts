@@ -6,9 +6,10 @@ import { promisify } from 'node:util';
 import { isIP } from 'node:net';
 import { z } from 'zod';
 import { Router, json } from 'express';
-import { directorySchema, personaSchema, identities } from '@yougraph/contracts';
+import { careerUpdate, directorySchema, goalSkills, personaSchema, identities, skillCatalog, skillKey } from '@yougraph/contracts';
 import type { Directory, Persona } from '@yougraph/contracts';
-import type { PrismaClient } from './generated/prisma/client.js';
+import type { Prisma, PrismaClient } from './generated/prisma/client.js';
+import { CareerConflict, CareerInputError, editCareer, editLegacyCareer, readCareer } from './career.js';
 import { RuntimeLimit, type Runtime, type DemoChanges } from './runtime.js';
 
 const derive = promisify(scrypt);
@@ -162,8 +163,15 @@ export function demoRouter(
     await runtime.revoke(res.locals.tokenHash, res.locals.session.kind === 'demo');
     res.clearCookie('yg_demo', options).sendStatus(204);
   });
-  async function visibleDirectory(session: Session) {
-    const data = directorySchema.parse(await load());
+  async function visibleDirectory(session: Session, forAssistant = false) {
+    const loaded = await load();
+    const data = directorySchema.parse(loaded);
+    const row = loaded.people.find((p) => p.id === session.personId) as
+      (Directory['people'][number] & { careerPlan?: unknown }) | undefined;
+    const own = data.people.find((p) => p.id === session.personId);
+    for (const person of data.people) {
+      if (person.id !== session.personId && !person.goalShared) person.goal = '';
+    }
     if (session.kind === 'demo') {
       const person = data.people.find((p) => p.id === session.personId);
       if (person && session.changes.bio !== undefined) person.bio = session.changes.bio;
@@ -181,6 +189,13 @@ export function demoRouter(
       data.people = data.people.filter((p) => !ids.has(p.id));
       data.memberships = data.memberships.filter((m) => !ids.has(m.personId));
     }
+    const saved = session.kind === 'demo' ? session.changes.careerPlan : row?.careerPlan;
+    if (forAssistant && own && saved) {
+      const catalog = skillCatalog(data);
+      const objective = readCareer({ goal: own.goal, developmentProgress: 0, careerPlan: saved }, catalog).current;
+      if (objective) own.careerSkills = objective.skills.length ? objective.skills
+        : goalSkills(objective.title + ' ' + objective.description, catalog);
+    }
     return data;
   }
   router.get('/directory', async (_req, res, next) => { try { res.json(await visibleDirectory(res.locals.session)); } catch (e) { next(e); } });
@@ -190,7 +205,7 @@ export function demoRouter(
     await ask(
       req, res, res.locals.tokenHash,
       session.kind === 'registered' ? 'account:' + session.personId : undefined,
-      session.personId, () => visibleDirectory(session),
+      session.personId, () => visibleDirectory(session, true),
     );
   });
   router.get('/progress', async (_req, res, next) => {
@@ -199,6 +214,56 @@ export function demoRouter(
       const progress = session.kind === 'demo' ? (session.changes.progress ?? 0) : db ? (await db.person.findUnique({ where: { id: session.personId }, select: { developmentProgress: true } }))?.developmentProgress ?? 0 : 0;
       res.json({ progress });
     } catch (e) { next(e); }
+  });
+  const careerSelect = { goal: true, goalShared: true, isShared: true, developmentProgress: true, careerPlan: true } as const;
+  function demoCareer(changes: DemoChanges, originalGoal: string) {
+    return { goal: changes.goal ?? originalGoal, developmentProgress: changes.progress ?? 0, careerPlan: changes.careerPlan };
+  }
+  async function lockCareer(tx: Prisma.TransactionClient, id: string) {
+    await tx.$queryRaw`SELECT id FROM "Person" WHERE id = ${id} FOR UPDATE`;
+    return tx.person.findUniqueOrThrow({ where: { id }, select: careerSelect });
+  }
+  router.get('/career', async (_req, res) => {
+    const session = res.locals.session as Session;
+    const data = await visibleDirectory(session);
+    const catalog = skillCatalog(data);
+    const originalGoal = data.people.find((p) => p.id === session.personId)?.goal ?? '';
+    const state = session.kind === 'demo' ? demoCareer(session.changes, originalGoal)
+      : await db!.person.findUniqueOrThrow({ where: { id: session.personId }, select: careerSelect });
+    res.json({ ...readCareer(state, catalog), shared: 'goalShared' in state && state.goalShared === true });
+  });
+  router.patch('/career', async (req, res) => {
+    const parsed = careerUpdate.safeParse(req.body);
+    if (!parsed.success) { res.sendStatus(400); return; }
+    const session = res.locals.session as Session;
+    try {
+      const data = await visibleDirectory(session);
+      const catalog = skillCatalog(data);
+      const update = parsed.data;
+      if (session.kind === 'demo') {
+        if (update.action === 'visibility') { res.sendStatus(403); return; }
+        const initialGoal = data.people.find((p) => p.id === session.personId)?.goal ?? '';
+        let result: ReturnType<typeof editCareer> | undefined;
+        const saved = await runtime.editDemo(res.locals.tokenHash, (changes) => {
+          result = editCareer(demoCareer(changes, initialGoal), update, catalog, false);
+          return { goal: result.goal, progress: result.developmentProgress, careerPlan: result.careerPlan };
+        });
+        if (!saved || !result) { res.sendStatus(401); return; }
+        res.json({ ...result.careerPlan, shared: false });
+      } else {
+        const result = await db!.$transaction(async (tx) => {
+          const record = await lockCareer(tx, session.personId);
+          const result = editCareer(record, update, catalog, record.isShared);
+          await tx.person.update({ where: { id: session.personId }, data: result });
+          return result;
+        });
+        res.json({ ...result.careerPlan, shared: result.goalShared });
+      }
+    } catch (error) {
+      if (error instanceof CareerConflict) { res.status(409).json({ error: 'career_revision_changed' }); return; }
+      if (error instanceof CareerInputError) { res.status(400).json({ error: error.code }); return; }
+      throw error;
+    }
   });
   const profileUpdate = z.strictObject({
     bio: z.string().trim().max(800).optional(), goal: z.string().trim().max(200).optional(),
@@ -212,28 +277,38 @@ export function demoRouter(
     if (!update.success) { res.sendStatus(400); return; }
     const session = res.locals.session as Session;
     try {
-      if (db && update.data.skills) {
-        const data = await visibleDirectory(session);
-        const allowed = new Set(data.people.flatMap((p) => p.skills).concat(data.projects.flatMap((p) => p.technologies)).map((s) => s.toLocaleLowerCase('pt-BR')));
-        if (update.data.skills.some((skill) => !allowed.has(skill.toLocaleLowerCase('pt-BR')))) { res.status(400).json({ error: 'unknown_skill' }); return; }
-      }
-      if (db && update.data.mentorSkills) {
-        const data = await visibleDirectory(session);
-        const allowed = new Set(data.people.flatMap((p) => p.skills).concat(data.projects.flatMap((p) => p.technologies)).map((s) => s.toLocaleLowerCase('pt-BR')));
-        if (update.data.mentorSkills.some((skill) => !allowed.has(skill.toLocaleLowerCase('pt-BR')))) { res.status(400).json({ error: 'unknown_skill' }); return; }
+      const { progress, goal, ...fields } = update.data;
+      const touchesCareer = progress !== undefined || goal !== undefined;
+      const relatedSkills = [...(fields.skills ?? []), ...(fields.mentorSkills ?? [])];
+      const data = touchesCareer || (db && relatedSkills.length) ? await visibleDirectory(session) : undefined;
+      const catalog = data ? skillCatalog(data) : [];
+      if (db && relatedSkills.length) {
+        const allowed = new Set(catalog.map(skillKey));
+        if (relatedSkills.some((skill) => !allowed.has(skillKey(skill)))) {
+          res.status(400).json({ error: 'unknown_skill' });
+          return;
+        }
       }
       if (session.kind === 'demo') {
-        const { progress, ...fields } = update.data;
         if (fields.isShared !== undefined || fields.role !== undefined || fields.certificate !== undefined || fields.trajectory !== undefined || fields.mentorSkills !== undefined || fields.softSkill !== undefined) { res.sendStatus(403); return; }
-        if (!await runtime.editDemo(res.locals.tokenHash, {
-          ...(fields.bio !== undefined ? { bio: fields.bio } : {}),
-          ...(fields.goal !== undefined ? { goal: fields.goal } : {}),
-          ...(fields.skills !== undefined ? { skills: fields.skills } : {}),
-          ...(progress !== undefined ? { progress } : {}),
+        const initialGoal = data?.people.find((p) => p.id === session.personId)?.goal ?? '';
+        if (!await runtime.editDemo(res.locals.tokenHash, (changes) => {
+          const updated = touchesCareer ? editLegacyCareer(demoCareer(changes, initialGoal), goal, progress, catalog) : undefined;
+          return {
+            ...(fields.bio !== undefined ? { bio: fields.bio } : {}),
+            ...(fields.skills !== undefined ? { skills: fields.skills } : {}),
+            ...(updated ? { goal: updated.goal, progress: updated.developmentProgress, careerPlan: updated.careerPlan } : {}),
+          };
         })) { res.sendStatus(401); return; }
       } else if (db) {
-        const { progress, isShared, ...fields } = update.data;
-        await db.person.update({ where: { id: session.personId }, data: { ...fields, ...(progress === undefined ? {} : { developmentProgress: progress }), ...(isShared === undefined ? {} : { isShared }), ...(fields.mentorSkills === undefined ? {} : { mentor: fields.mentorSkills.length > 0 }) } });
+        const changes = { ...fields, ...(fields.mentorSkills === undefined ? {} : { mentor: fields.mentorSkills.length > 0 }) };
+        if (touchesCareer) {
+          await db.$transaction(async (tx) => {
+            const record = await lockCareer(tx, session.personId);
+            const updated = editLegacyCareer(record, goal, progress, catalog);
+            await tx.person.update({ where: { id: session.personId }, data: { ...changes, ...updated } });
+          });
+        } else await db.person.update({ where: { id: session.personId }, data: changes });
       }
       res.sendStatus(204);
     } catch (e) { next(e); }

@@ -19,6 +19,7 @@ const limits = {
 };
 
 export type DemoChanges = {
+  careerPlan?: import('@yougraph/contracts').CareerPlan;
   bio?: string;
   goal?: string;
   progress?: number;
@@ -130,13 +131,14 @@ export function postgresRuntime(db: PrismaClient) {
       if (!row || +row.expiresAt <= Date.now()) return;
       return { role: personaSchema.parse(row.role), expiresAt: row.expiresAt, changes: row.changes as DemoChanges };
     },
-    async editDemo(tokenHash: string, patch: DemoChanges): Promise<boolean> {
+    async editDemo(tokenHash: string, edit: DemoChanges | ((changes: DemoChanges) => DemoChanges)): Promise<boolean> {
       return db.$transaction(async (tx) => {
         const [row] = await tx.$queryRaw<{ changes: DemoChanges }[]>`
           SELECT changes FROM "DemoSession"
           WHERE "tokenHash" = ${tokenHash} AND "expiresAt" > timezone('UTC', clock_timestamp()) FOR UPDATE
         `;
         if (!row) return false;
+        const patch = typeof edit === 'function' ? edit(row.changes) : edit;
         const changes = { ...row.changes, ...patch };
         if (patch.contributions) changes.contributions = { ...row.changes.contributions, ...patch.contributions };
         await tx.demoSession.update({ where: { tokenHash }, data: { changes } });

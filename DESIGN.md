@@ -49,3 +49,7 @@ No grafo, a câmera projeta somente posições. O desenho usa pixels CSS e o DPR
 A leitura se organiza por distância. Até 75% predominam núcleos de luz e poucos nomes. A partir de 78% as iniciais aparecem em pessoas. Seleção, hover, correspondência da busca e evidências têm prioridade em qualquer escala. A partir de 180% a pessoa sob o cursor ou selecionada pode mostrar seu cargo. Cada rótulo reserva espaço em tela; os demais disputam posições abaixo e acima do nó. Um contorno escuro discreto protege a leitura dos nomes comuns. A seleção tem um fundo de contraste e a cor do pulso é decorativa.
 
 A faixa de poeira, as nebulosas e as duas galáxias inclinadas ficam em uma textura local, independente dos núcleos interativos. Estrelas de primeiro plano cintilam e se deslocam mais que o fundo. O suporte à redução de movimento congela essa profundidade ambiental. A ilustração de entrada conserva o tratamento aprovado do login. Em projeções densas, uma superfície auxiliar guarda a rede com margem para pequenas translações da câmera.
+
+## Minha carreira
+
+O objetivo ocupa uma superfície de destaque com edição no próprio bloco. A trilha combina porcentagem, texto de progresso e etapas conectadas, com controle por teclado e estado de conclusão legível. A seleção de competências usa busca e chips removíveis. Pessoas e projetos aparecem em listas com as evidências que os relacionam ao objetivo. Em celular, as listas ficam em coluna única.

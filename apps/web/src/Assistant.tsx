@@ -6,18 +6,23 @@ import {
 } from '@yougraph/contracts';
 import { api } from './api';
 
+export type AssistantDraft = { question: string; source: HTMLButtonElement };
+
 export function Assistant({
+  draft,
   context,
   personNames,
   onExplore,
   onRestore,
 }: {
+  draft?: AssistantDraft;
   context: AssistantContext;
   personNames: ReadonlyMap<string, string>;
   onExplore: (result: AssistantResponse) => void;
   onRestore: () => void;
 }) {
   const trigger = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLButtonElement | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef<AbortController | undefined>(undefined);
   const [open, setOpen] = useState(false),
@@ -32,11 +37,21 @@ export function Assistant({
         .then((result) => setMode(result.mode))
         .catch(() => setMode(undefined));
   }, [open]);
+  useEffect(() => {
+    if (!draft) return;
+    returnFocus.current = draft.source;
+    setQuestion(draft.question);
+    setOpen(true);
+    const frame = requestAnimationFrame(() => input.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [draft]);
   useEffect(() => () => pending.current?.abort(), []);
   function close() {
     pending.current?.abort();
     setOpen(false);
-    trigger.current?.focus();
+    const source = returnFocus.current;
+    (source?.isConnected ? source : trigger.current)?.focus();
+    returnFocus.current = null;
   }
   async function ask(value: string, requested: 'auto' | 'demo' = 'auto') {
     if (!value.trim() || pending.current) return;

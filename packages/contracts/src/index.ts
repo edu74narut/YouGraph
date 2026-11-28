@@ -33,6 +33,8 @@ export const directorySchema = z.object({
       certificate: z.string(),
       trajectory: z.array(z.string()),
       goal: z.string(),
+      goalShared: z.boolean().optional(),
+      careerSkills: z.array(z.string()).optional(),
       mentor: z.boolean(),
       isShared: z.boolean().optional(),
       mentorSkills: z.array(z.string()).optional(),
@@ -73,3 +75,4 @@ export const identities = {
 >;
 
 export * from './assistant.js';
+export * from './career.js';

@@ -1,14 +1,15 @@
 import type { AssistantResponse } from '@yougraph/contracts';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { directorySchema, personaSchema, identities } from '@yougraph/contracts';
+import { careerQuestion, directorySchema, personaSchema, identities } from '@yougraph/contracts';
 import type { Persona } from '@yougraph/contracts';
 import { DirectoryStatus, type DirectoryState } from './DirectoryStatus';
 import { api, DirectoryRequestError } from './api';
 import { regions, normalize } from './atlas';
 import type { Kind } from './atlas';
 import { Space } from './Space';
-import { Assistant } from './Assistant';
-import { Career, HR, Initials, Profile, Projects, Skills } from './Pages';
+import { Assistant, type AssistantDraft } from './Assistant';
+import { HR, Initials, Profile, Projects, Skills } from './Pages';
+import { Career } from './Career';
 import { SelectField } from './FormControls';
 
 function Brand() {
@@ -178,6 +179,7 @@ export function App() {
     [persistentAccount, setPersistentAccount] = useState(false),
     [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false);
+  const [assistantDraft, setAssistantDraft] = useState<AssistantDraft>();
   const [evidence, setEvidence] = useState<AssistantResponse['highlights']>();
   const [directory, setDirectory] = useState<DirectoryState>({ status: 'loading' }),
     [error, setError] = useState('');
@@ -264,6 +266,7 @@ export function App() {
       setPersistentAccount(false);
       setHits([]);
       setEvidence(undefined);
+      setAssistantDraft(undefined);
       setSelected('');
       setError('Sua sessão expirou. Escolha uma identidade para entrar novamente.');
     };
@@ -323,6 +326,7 @@ export function App() {
     setError('');
     setHits([]);
     setEvidence(undefined);
+    setAssistantDraft(undefined);
     location.hash = '';
   }
   if (loading)
@@ -574,7 +578,9 @@ export function App() {
           ) : page === 'competencias' ? (
             <Skills data={data} />
           ) : page === 'carreira' ? (
-            <Career person={own} data={data} persistent={persistentAccount} refresh={refresh} />
+            <Career key={own.id} person={own} data={data} persistent={persistentAccount} refresh={refresh}
+              onExplore={exploreEvidence}
+              onAssistant={(source) => setAssistantDraft({ source, question: careerQuestion })} />
           ) : page === 'rh' && role === 'rh' ? (
             <HR />
           ) : (
@@ -584,6 +590,7 @@ export function App() {
             </main>
           )}
           <Assistant
+            draft={assistantDraft}
             personNames={new Map(data.people.map((p) => [p.id, p.name]))}
             context={{
               departmentId: area?.id,

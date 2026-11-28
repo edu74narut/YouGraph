@@ -81,10 +81,11 @@ Os arquivos `vercel.json` definem os comandos. O backend gera o Prisma Client, s
 `pnpm check` roda a suíte padrão, incluindo um armazenamento simulado de teste. Para testar a concorrência SQL e o fluxo com dois clientes PostgreSQL, prepare uma **base exclusiva de teste**, migrada e semeada, e execute:
 
 ```sh
-F04_TEST_DATABASE_URL="$URL_DO_BANCO_EXCLUSIVO_DE_TESTE" pnpm test
+F04_TEST_DATABASE_URL="$URL_DO_BANCO_EXCLUSIVO_DE_TESTE" \
+AI_TEST_DATABASE_URL="$URL_DO_BANCO_EXCLUSIVO_DE_TESTE" pnpm test
 ```
 
-Essa suíte cria identidades sintéticas e manipula expirações e o estado global de espera no banco de teste. Nunca aponte para a base pública. `AI_TEST_DATABASE_URL` continua disponível para o teste PostgreSQL original da F03.
+Os testes opt-in usam identidades sintéticas em uma base exclusiva de teste. A suíte F04 manipula também expirações e o estado global de espera no provedor; a suíte F03 testa recuperação e privacidade.
 
 ## 4. Diagnóstico e monitoramento
 
@@ -99,3 +100,18 @@ Essa suíte cria identidades sintéticas e manipula expirações e o estado glob
 Monitore CPU, invocações e transferência na Vercel, CU-horas, armazenamento e tráfego no Neon, e requisições/tokens no Groq Console. Mantenha os três planos gratuitos e os subdomínios fornecidos pelas plataformas. O Render Free com o `Dockerfile` existente continua sendo alternativa, sujeito à suspensão por inatividade. O estado compartilhado da F04 também protege contra reinícios nesse cenário.
 
 [Vercel Express](https://vercel.com/docs/frameworks/backend/express) · [Monorepos](https://vercel.com/docs/monorepos) · [Rewrites](https://vercel.com/docs/routing/rewrites) · [Pooling Neon](https://neon.com/docs/connect/connection-pooling) · [Neon Free](https://neon.com/pricing) · [Groq Rate Limits](https://console.groq.com/docs/rate-limits)
+
+## Atualização F04.3 no ambiente já publicado
+
+Após homologar a revisão local, aplique as duas migrations **antes** de publicar a `master`, pois o backend compilado consulta as novas colunas. Use a conexão direta da branch de produção do Neon e o papel proprietário. As migrations são aditivas. O backfill atualiza somente a área responsável dos IDs do catálogo sintético. A carreira mantém objetivos e progresso legados. O seed pode ser omitido no banco já populado.
+
+```bash
+read -rs -p 'URL direta do Neon de produção: ' NEON_DIRECT_URL
+printf '\n'
+DIRECT_DATABASE_URL="${NEON_DIRECT_URL:?URL direta obrigatória}" pnpm db:migrate
+DIRECT_DATABASE_URL="${NEON_DIRECT_URL:?URL direta obrigatória}" pnpm --filter @yougraph/api exec prisma migrate status
+unset NEON_DIRECT_URL
+git push origin master
+```
+
+A publicação reaproveita os dois projetos e suas variáveis. Confirme o backend em `/api/health/ready` pelo domínio web e valide login, uma contribuição entre áreas, o subgrafo do projeto, o histórico de carreira e a revogação da mentoria. Use apenas uma conta de teste autorizada. Se houver falha no deploy, a revisão anterior permanece compatível com as colunas adicionais.

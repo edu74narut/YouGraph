@@ -1,0 +1,2 @@
+ALTER TABLE "Person" ADD COLUMN "goalShared" BOOLEAN NOT NULL DEFAULT false,
+  ADD COLUMN "careerPlan" JSONB;

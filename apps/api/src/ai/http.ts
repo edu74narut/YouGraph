@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { assistantRequest, type Directory } from '@yougraph/contracts';
 import { z } from 'zod';
 import { groq, ProviderError, type LlmTurn, type Provider } from './provider.js';
-import { answerQuery, isGraphFollowUp } from './service.js';
+import { answerQuery, isCareerQuestion, isGraphFollowUp } from './service.js';
 import { restricted } from './retrieval.js';
 import { RuntimeLimit, RuntimeSessionExpired, type Runtime } from '../runtime.js';
 
@@ -42,7 +42,8 @@ export function assistantHttp(store: Runtime, provider?: Provider) {
     }
     const now = Date.now();
     const real = !!provider && parsed.data.mode === 'auto'
-      && !isGraphFollowUp(parsed.data.question) && !restricted(parsed.data.question);
+      && !isGraphFollowUp(parsed.data.question) && !isCareerQuestion(parsed.data.question)
+      && !restricted(parsed.data.question);
     const disconnected = new AbortController();
     const cancel = () => disconnected.abort();
     res.once('close', cancel);
